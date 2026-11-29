@@ -167,3 +167,13 @@ these three experiments. Details and failing test names are recorded in
    offending parameter.
 
 Both criteria are tested in `tests/test_week10.py`.
+
+## Week 11 acceptance criteria
+
+1. **[Reproducibility test]** Running the simulation inside and outside the container with identical configuration and seed produces equivalent scientific outputs. The comparison must state whether outputs are bitwise identical or agree within a justified numerical tolerance. Run-specific metadata may differ.
+
+2. **[Smoke test]** The container builds successfully and displays the command-line usage with `--help`. The GitHub Actions image workflow executes the simulation and records output checksums.
+
+The container image uses a pinned base image, versioned dependencies and fixed hash seed and thread-count settings. Raw data and generated results remain outside the image.
+
+Verification status: inside/outside comparison and container execution pending.
