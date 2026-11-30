@@ -167,3 +167,13 @@
 - **Decision:** Edited and accepted. Used a separate synthetic CI input with checksum verification, preserved the original raw-data safeguard and selected a new output subdirectory. Split implementation into smaller PRs. Actual container execution and inside/outside reproducibility remain to be verified.
 
 ---
+
+## 30.11.2026 - Week 11: Container verification
+
+- **Prompt / ask:** Compare local and containerized simulation outputs and investigate differing checksums.
+- **What it produced:** SHA-256 comparison and column-wise numerical comparison using pandas and NumPy.
+- **How you checked it:** GitHub Actions passed. Eight of nine files were bitwise identical. All transcripts identifiers and assignments matched; coordinate differences were at most 5.68e-14 um.
+- **What was wrong:** Transcripts coordinates were not bitwise identical. Local and CI input provenance also differed.
+- **Decision:** Accepted numerical reproducibility within an absolute tolerance of 1e-12 µm. No scientific code changes were necessary. Identical-input provenance comparison remains pending.
+
+---
