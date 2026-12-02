@@ -1,0 +1,45 @@
+# Data and generated results
+data/
+results/
+
+# Git
+.git/
+
+# Python caches
+**/__pycache__/
+**/*.pyc
+**/*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Local development files
+.idea/
+.vscode/
+**/.DS_Store
+**/.ipynb_checkpoints/
+
+# Local environments and secrets
+.venv/
+.env
+.env.*
+
+# Additional generated files
+outputs/
+build/
+dist/
+work/
+.nextflow*
+.coverage
+htmlcov/
+
+# Additional environments
+venv/
+env/
+.conda/
+envs/
+
+# Additional secrets
+.envrc
+**/*.pem
+**/*.key
+**/credentials*

@@ -1,0 +1,90 @@
+
+name: image
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build-and-run:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: docker/setup-buildx-action@v4
+
+      - uses: docker/login-action@v4
+        if: github.event_name == 'push'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=sha
+            type=ref,event=branch
+
+      - id: build
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: ${{ github.event_name == 'push' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          load: true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: The image runs and prints its usage
+        run: |
+          IMAGE=$(echo "${{ steps.meta.outputs.tags }}" | head -n 1)
+          docker run --rm "$IMAGE" --help
+
+      - name: Prepare synthetic CI input
+        run: |
+          mkdir -p results ci-input/raw
+          printf 'square_id,g1\n0,7\n' > ci-input/raw/counts.csv
+          cd ci-input/raw
+          sha256sum counts.csv > ../raw_manifest.sha256
+
+      - name: Run simulation inside the container
+        run: |
+          IMAGE=$(echo "${{ steps.meta.outputs.tags }}" | head -n 1)
+          docker run --rm \
+            -v "$PWD/ci-input:/data:ro" \
+            -v "$PWD/results:/results" \
+            -e OMP_NUM_THREADS=1 \
+            "$IMAGE" \
+            --data-dir /data/raw \
+            --out-dir /results/simulation \
+            --seed 42
+
+      - name: Checksum the results
+        run: |
+          echo "### Simulation results inside the container" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          cd results/simulation
+          find . -type f \
+            ! -name metadata.json \
+            ! -name run_metadata.json \
+            | sort | xargs sha256sum | tee -a "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Record image digest
+        run: |
+          echo "Image digest: ${{ steps.build.outputs.digest }}" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: results-from-container
+          path: results/

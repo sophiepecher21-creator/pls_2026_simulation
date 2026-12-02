@@ -7,6 +7,8 @@ from tissue_sim.provenance import (
     require_verified,
     verify,
     write_manifest,
+    git_clean,
+    git_commit,
 )
 
 
@@ -58,3 +60,14 @@ def test_changed_input_stops_processing(tmp_path):
 
     with pytest.raises(ValueError, match="Raw-data verification failed"):
         require_verified(root, manifest_path)
+
+def test_git_unavailable(monkeypatch):
+    """Provenance must work inside containers without Git."""
+
+    def missing_git(*args, **kwargs):
+        raise FileNotFoundError("git")
+
+    monkeypatch.setattr("subprocess.run", missing_git)
+
+    assert git_commit() is None
+    assert git_clean() is False

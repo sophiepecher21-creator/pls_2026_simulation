@@ -81,34 +81,43 @@ def git_commit():
     """Return the code's short Git commit, or None if it is untracked."""
     code_file = Path(__file__).resolve()
 
-    tracked = subprocess.run(
-        ["git", "ls-files", "--error-unmatch", code_file.name],
-        cwd=code_file.parent,
-        capture_output=True,
-        text=True,
-    )
-    if tracked.returncode != 0:
+    try:
+        tracked = subprocess.run(
+            ["git", "ls-files", "--error-unmatch", code_file.name],
+            cwd=code_file.parent,
+            capture_output=True,
+            text=True,
+        )
+
+        if tracked.returncode != 0:
+            return None
+
+        result = subprocess.run(
+            ["git", "rev-parse", "--short", "HEAD"],
+            cwd=code_file.parent,
+            capture_output=True,
+            text=True,
+        )
+
+        return result.stdout.strip() if result.returncode == 0 else None
+
+    except FileNotFoundError:
         return None
-
-    result = subprocess.run(
-        ["git", "rev-parse", "--short", "HEAD"],
-        cwd=code_file.parent,
-        capture_output=True,
-        text=True,
-    )
-    return result.stdout.strip() if result.returncode == 0 else None
-
 
 def git_clean():
     """Return True if the code's repository has no uncommitted changes."""
-    result = subprocess.run(
-        ["git", "status", "--porcelain"],
-        cwd=Path(__file__).resolve().parent,
-        capture_output=True,
-        text=True,
-    )
-    return result.returncode == 0 and result.stdout.strip() == ""
+    try:
+        result = subprocess.run(
+            ["git", "status", "--porcelain"],
+            cwd=Path(__file__).resolve().parent,
+            capture_output=True,
+            text=True,
+        )
 
+        return result.returncode == 0 and result.stdout.strip() == ""
+
+    except FileNotFoundError:
+        return False
 
 def stamp(config_path, seed, manifest_path):
     """Return code/configuration provenance for a seeded simulation run.
