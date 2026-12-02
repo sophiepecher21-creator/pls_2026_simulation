@@ -176,4 +176,4 @@ Both criteria are tested in `tests/test_week10.py`.
 
 The container image uses a pinned base image, versioned dependencies and fixed hash seed and thread-count settings. Raw data and generated results remain outside the image.
 
-Verification: Container build and smoke test passed. With seed 42, eight of nine scientific output files were bitwise identical. Transcript coordinates agreed within an absolute tolerance of 1e-12 µm (maximum difference: 5.68e-14 µm), consistent with floating-point rounding. CI used synthetic input; comparison with identical course inputs remains pending.
+Verification: Container build and smoke test passed. The inside/outside comparison using identical course data (58 files), configuration and seed resulted in seven of nine scientific output files being bitwise identical. Transcript coordinates and the expression program correlation matrix agreed within an absolute tolerance of 1e-12 (rtol=0). These differences are consistent with floating-point rounding across platforms. The Week 11 reproducibility criterion is satisfied within numerical tolerance.
