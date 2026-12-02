@@ -147,3 +147,33 @@
   Ruff and git diff --check reported no issues.
 
 ---
+
+## 25.11.2026 — Week 10 review and post-merge integration
+
+- **Prompt / ask:** Help address configuration review comments and resolve integration errors after merging independent group contributions.
+- **What it produced:** Strict YAML key validation, typo suggestions, CLI documentation improvements and corrections to configuration loading, shared test fixtures and provenance assertions.
+- **How you checked it:** Inspected Git diffs, ran pytest and Ruff, executed the full simulation and compared counts.csv byte for byte. Final merged main: 145 tests passed.
+- **What was wrong:** Independent changes caused 3 failed tests and 29 setup errors after merging. Configuration loading, fixture usage and metadata field names were inconsistent.
+- **Decision:** Edited and accepted. Preserved teammate functionality and scientific parameters. Verified the corrected main after merging PR #66.
+
+---
+
+## 29.11.2026 — Week 11: Containers and reproducibility
+
+- **Prompt / ask:** Help implement the Week 11 container requirements while minimizing overlap with teammates' contributions.
+- **What it produced:** Dependency version pins, Dockerfile, .dockerignore, adapted GitHub Actions workflow, provenance compatibility fix and regression test.
+- **How you checked it:** Ran the complete test suite (146 passed), Ruff, provenance tests (5 passed) and Git diff checks. Inspected all staged changes.
+- **What was wrong:** The original workflow assumed that course data were available on GitHub and that the output directory could already exist. Neither assumption applied to our repository. Git availability inside the container was also not guaranteed.
+- **Decision:** Edited and accepted. Used a separate synthetic CI input with checksum verification, preserved the original raw-data safeguard and selected a new output subdirectory. Split implementation into smaller PRs. Actual container execution and inside/outside reproducibility remain to be verified.
+
+---
+
+## 30.11.2026 - Week 11: Container verification
+
+- **Prompt / ask:** Compare local and containerized simulation outputs and investigate differing checksums.
+- **What it produced:** SHA-256 comparison and column-wise numerical comparison using pandas and NumPy.
+- **How you checked it:** GitHub Actions passed. Eight of nine files were bitwise identical. All transcripts identifiers and assignments matched; coordinate differences were at most 5.68e-14 um.
+- **What was wrong:** Transcripts coordinates were not bitwise identical. Local and CI input provenance also differed.
+- **Decision:** Accepted numerical reproducibility within an absolute tolerance of 1e-12 µm. No scientific code changes were necessary. Identical-input provenance comparison remains pending.
+
+---

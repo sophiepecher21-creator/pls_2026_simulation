@@ -80,7 +80,8 @@ python run.py --out-dir results/run_002 --seed 42 --marker-boost 5.0
 Configuration precedence (lowest to highest priority):
 `config/default.yaml` → custom YAML configuration → CLI overrides.
 
-The configuration must explicitly define `cell_types`, `domain_probabilities` and `mean_transcripts_per_type`. Unknown keys and invalid parameter values are rejected.
+All configuration parameters must be explicitly defined in the YAML file.
+Missing keys, unknown keys and invalid parameter values are rejected.
 
 The original module-based command remains supported.
 
@@ -112,6 +113,31 @@ Replace `results/run_001` with the output directory you want to validate.
 
 For Python use, import `validate_dataset` from `tissue_sim.validate`. It raises
 `ValueError` naming the file, offending value and failed requirement.
+
+## Run with Docker
+
+Build the container image from the repository root:
+
+```bash
+docker build -t tissue-sim:$(git rev-parse --short HEAD) .
+```
+
+Run the simulation:
+
+```bash
+mkdir -p results
+docker run --rm \
+    -v "$PWD/data:/data:ro" \
+    -v "$PWD/results:/results" \
+    tissue-sim:$(git rev-parse --short HEAD) \
+    --data-dir /data/raw \
+    --out-dir /results/container_run \
+    --seed 42
+```
+
+Choose a new output directory for each run. Input data are mounted read-only; results remain outside the container.
+
+GitHub Actions builds and tests the image using synthetic CI input and records scientific output checksums. Published images will be available through GitHub Packages. The image digest identifies the containerized software environment.
 
 ## Check
 
