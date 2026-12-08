@@ -72,15 +72,16 @@ def test_reproducibility(tmp_path, run_inputs):
 
     # Compare all files except metadata that directly records the seed
     simulation_files = [
-        filename for filename in files1
-        if filename not in {
+        filename
+        for filename in files1
+        if filename
+        not in {
             Path("metadata.json"),
             Path("run_metadata.json"),
             Path("ground_truth/params.json"),
         }
     ]
 
-    assert any(
-        files1[filename] != files3[filename]
-        for filename in simulation_files
-    ), "Different seeds produced identical simulation outputs"
+    assert any(files1[filename] != files3[filename] for filename in simulation_files), (
+        "Different seeds produced identical simulation outputs"
+    )

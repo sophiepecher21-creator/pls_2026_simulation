@@ -61,6 +61,7 @@ def test_changed_input_stops_processing(tmp_path):
     with pytest.raises(ValueError, match="Raw-data verification failed"):
         require_verified(root, manifest_path)
 
+
 def test_git_unavailable(monkeypatch):
     """Provenance must work inside containers without Git."""
 

@@ -20,9 +20,9 @@ def make_baseline_distribution(n_genes, baseline_spread, random_generator):
 
     # Validate n_genes
     if (
-            isinstance(n_genes, bool)
-            or not isinstance(n_genes, (int, np.integer))
-            or n_genes <= 0
+        isinstance(n_genes, bool)
+        or not isinstance(n_genes, (int, np.integer))
+        or n_genes <= 0
     ):
         raise ValueError("n_genes must be a positive integer.")
 
@@ -82,25 +82,25 @@ def boost_marker_genes(baseline, marker_genes_indices, marker_boost):
         raise ValueError("Baseline distribution must be a non-empty 1D array.")
 
     if (
-            not np.all(np.isfinite(baseline))
-            or np.any(baseline < 0)
-            or not np.isclose(baseline.sum(), 1.0)
+        not np.all(np.isfinite(baseline))
+        or np.any(baseline < 0)
+        or not np.isclose(baseline.sum(), 1.0)
     ):
         raise ValueError("Baseline must contain valid probabilities summing to 1.")
 
     if (
-            np.any(marker_indices < 0)
-            or np.any(marker_indices >= len(baseline))
-            or len(np.unique(marker_indices)) != len(marker_indices)
+        np.any(marker_indices < 0)
+        or np.any(marker_indices >= len(baseline))
+        or len(np.unique(marker_indices)) != len(marker_indices)
     ):
         raise ValueError("Marker indices must be unique, valid gene indices.")
 
     # Validate marker_boost
     if (
-            isinstance(marker_boost, bool)
-            or not isinstance(marker_boost, (int, float))
-            or not np.isfinite(marker_boost)
-            or marker_boost < 1
+        isinstance(marker_boost, bool)
+        or not isinstance(marker_boost, (int, float))
+        or not np.isfinite(marker_boost)
+        or marker_boost < 1
     ):
         raise ValueError("marker_boost must be finite and at least 1.")
 
@@ -146,19 +146,14 @@ def generate_marker_genes(cell_types, n_genes, n_marker_genes, random_generator)
         or not isinstance(n_marker_genes, (int, np.integer))
         or not 0 <= n_marker_genes <= n_genes
     ):
-        raise ValueError(
-            "n_marker_genes must be an integer between 0 and n_genes."
-        )
+        raise ValueError("n_marker_genes must be an integer between 0 and n_genes.")
 
     # Validate random_generator
     if not isinstance(random_generator, np.random.Generator):
         raise ValueError("random_generator must be a NumPy Generator.")
 
-
     if len(cell_types) * n_marker_genes > n_genes:
-        raise ValueError(
-            "Not enough genes for non-overlapping marker sets."
-        )
+        raise ValueError("Not enough genes for non-overlapping marker sets.")
 
     available_genes = list(range(n_genes))
     marker_genes = {}
@@ -204,9 +199,7 @@ def generate_cell_type_programs(cell_types, baseline, marker_genes, marker_boost
     baseline = np.asarray(baseline, dtype=float)
 
     if baseline.ndim != 1 or baseline.size == 0:
-        raise ValueError(
-            "baseline_distribution must be a non-empty 1D array."
-        )
+        raise ValueError("baseline_distribution must be a non-empty 1D array.")
 
     # Validate marker_genes
     if not isinstance(marker_genes, dict):
@@ -229,7 +222,6 @@ def generate_cell_type_programs(cell_types, baseline, marker_genes, marker_boost
     return expression_programs
 
 
-
 def main():
     """Build expression programs for the default configuration as a standalone example."""
     config_path = Path(__file__).resolve().parents[2] / DEFAULT_CONFIG_PATH
@@ -249,7 +241,7 @@ def main():
         cell_type: probabilities.tolist()
         for cell_type, probabilities in expression_programs.items()
     }
-    #print(expression_programs)
+    # print(expression_programs)
 
 
 if __name__ == "__main__":

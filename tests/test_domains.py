@@ -18,23 +18,22 @@ from tissue_sim.domains import (
 
 def placement():
     """Two squares share a cell; the third square is empty."""
-    return pd.DataFrame({
-        "square_id": ["s1", "s2", "s3"],
-        "x_um": [98, 102, 150],
-        "y_um": [1, 1, 1],
-        "cell_id": ["1", "1", "0"],
-        "center_x_um": [101.0, 101.0, np.nan],
-        "center_y_um": [1.0, 1.0, np.nan],
-        "radius_um": [5.0, 5.0, np.nan],
-    })
+    return pd.DataFrame(
+        {
+            "square_id": ["s1", "s2", "s3"],
+            "x_um": [98, 102, 150],
+            "y_um": [1, 1, 1],
+            "cell_id": ["1", "1", "0"],
+            "center_x_um": [101.0, 101.0, np.nan],
+            "center_y_um": [1.0, 1.0, np.nan],
+            "radius_um": [5.0, 5.0, np.nan],
+        }
+    )
 
 
 def test_domain_boundaries():
     """Boundaries belong to the right-hand strip; y does not affect labels."""
-    labels = [
-        get_domain_id(x, 1, 2, 200)
-        for x in [0, 99, 100, 199]
-    ]
+    labels = [get_domain_id(x, 1, 2, 200) for x in [0, 99, 100, 199]]
 
     assert labels == [0, 0, 1, 1]
     assert get_domain_id(100, 50, 2, 200) == 1
@@ -42,10 +41,7 @@ def test_domain_boundaries():
 
 def test_single_domain():
     """With one domain, every valid position receives zero."""
-    labels = [
-        get_domain_id(x, 1, 1, 200)
-        for x in [0, 100, 199]
-    ]
+    labels = [get_domain_id(x, 1, 1, 200) for x in [0, 100, 199]]
 
     assert labels == [0, 0, 0]
 
@@ -89,12 +85,15 @@ def test_conflicting_cell_records():
 
 def test_cell_types():
     """Cell types use cell centres and preserve existing data."""
-    cells = pd.DataFrame({
-        "cell_id": ["c1", "c2", "c3"],
-        "center_x_um": [98, 100, 150],
-        "center_y_um": [1, 1, 1],
-        "radius_um": [5, 5, 5],
-    }, index=[7, 7, 2])
+    cells = pd.DataFrame(
+        {
+            "cell_id": ["c1", "c2", "c3"],
+            "center_x_um": [98, 100, 150],
+            "center_y_um": [1, 1, 1],
+            "radius_um": [5, 5, 5],
+        },
+        index=[7, 7, 2],
+    )
     before = cells.copy(deep=True)
 
     result = assign_cell_types(
@@ -114,17 +113,27 @@ def test_cell_types():
 
 def test_sampling_reproducibility():
     """The same seed produces the same sampled types."""
-    cells = pd.DataFrame({
-        "center_x_um": [1] * 20,
-        "center_y_um": [1] * 20,
-    })
+    cells = pd.DataFrame(
+        {
+            "center_x_um": [1] * 20,
+            "center_y_um": [1] * 20,
+        }
+    )
 
     first = assign_cell_types(
-        cells, 1, 200, ["A", "B"], [[0.5, 0.5]],
+        cells,
+        1,
+        200,
+        ["A", "B"],
+        [[0.5, 0.5]],
         np.random.default_rng(42),
     )
     second = assign_cell_types(
-        cells, 1, 200, ["A", "B"], [[0.5, 0.5]],
+        cells,
+        1,
+        200,
+        ["A", "B"],
+        [[0.5, 0.5]],
         np.random.default_rng(42),
     )
 
@@ -137,14 +146,21 @@ def test_empty_tables():
     squares = pd.DataFrame(columns=["square_id", "x_um", "y_um"])
 
     annotated = assign_cell_types(
-        cells, 1, 200, ["A"], [[1]],
+        cells,
+        1,
+        200,
+        ["A"],
+        [[1]],
         np.random.default_rng(42),
     )
     labels = build_domains_dataframe(squares, 1, 200)
 
     assert annotated.empty
     assert annotated.columns.tolist() == [
-        "center_x_um", "center_y_um", "domain", "cell_type"
+        "center_x_um",
+        "center_y_um",
+        "domain",
+        "cell_type",
     ]
     assert labels.empty
     assert labels.columns.tolist() == ["square_id", "domain"]
@@ -153,10 +169,12 @@ def test_empty_tables():
 def test_sampling_frequencies():
     """Observed frequencies roughly follow each domain's probabilities."""
     n = 4000
-    cells = pd.DataFrame({
-        "center_x_um": np.repeat([50, 150], n),
-        "center_y_um": 1,
-    })
+    cells = pd.DataFrame(
+        {
+            "center_x_um": np.repeat([50, 150], n),
+            "center_y_um": 1,
+        }
+    )
 
     result = assign_cell_types(
         cells,
@@ -176,15 +194,22 @@ def test_sampling_frequencies():
 
 def test_shared_rng_advances():
     """Sampling advances the supplied generator."""
-    cells = pd.DataFrame({
-        "center_x_um": [1] * 20,
-        "center_y_um": [1] * 20,
-    })
+    cells = pd.DataFrame(
+        {
+            "center_x_um": [1] * 20,
+            "center_y_um": [1] * 20,
+        }
+    )
     rng = np.random.default_rng(42)
     reference = np.random.default_rng(42)
 
     assign_cell_types(
-        cells, 1, 200, ["A", "B"], [[0.5, 0.5]], rng,
+        cells,
+        1,
+        200,
+        ["A", "B"],
+        [[0.5, 0.5]],
+        rng,
     )
 
     assert rng.random() != reference.random()

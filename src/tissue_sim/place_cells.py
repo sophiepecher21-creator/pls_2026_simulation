@@ -116,16 +116,21 @@ def place_cells(coordinates, config, rng):
         if distribution_shape == "uniform":
             c = np.array([rng.uniform(xmin, xmax), rng.uniform(ymin, ymax)])
         elif distribution_shape == "gaussian":
-            c = np.array([
-                rng.normal(cx, width / config.gaussian_spread_divisor),
-                rng.normal(cy, height / config.gaussian_spread_divisor),
-            ])
+            c = np.array(
+                [
+                    rng.normal(cx, width / config.gaussian_spread_divisor),
+                    rng.normal(cy, height / config.gaussian_spread_divisor),
+                ]
+            )
         else:  # "clustered"
             c = cluster_centers[rng.integers(len(cluster_centers))]
-            c = c + rng.normal(0, [
-                width / config.cluster_spread_divisor,
-                height / config.cluster_spread_divisor,
-            ])
+            c = c + rng.normal(
+                0,
+                [
+                    width / config.cluster_spread_divisor,
+                    height / config.cluster_spread_divisor,
+                ],
+            )
 
         if not (xmin <= c[0] <= xmax and ymin <= c[1] <= ymax):
             continue

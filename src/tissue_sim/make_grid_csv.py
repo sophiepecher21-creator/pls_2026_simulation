@@ -6,12 +6,15 @@ import math
 from numbers import Real
 from dataclasses import dataclass
 
+
 @dataclass(frozen=True)
 class GridConfig:
     """Validated settings used to construct the grid."""
+
     field_width_um: float
     field_height_um: float
     square_size_um: float
+
 
 def read_config(path):
     """Read and validate the grid settings from a YAML configuration."""
@@ -21,13 +24,15 @@ def read_config(path):
     if not isinstance(config, dict):
         raise ValueError("The configuration must contain a YAML mapping.")
 
-    required = ("field_width_um","field_height_um","square_size_um",)
+    required = (
+        "field_width_um",
+        "field_height_um",
+        "square_size_um",
+    )
 
     missing = [name for name in required if name not in config]
     if missing:
-        raise ValueError(
-            f"Missing configuration settings: {', '.join(missing)}"
-        )
+        raise ValueError(f"Missing configuration settings: {', '.join(missing)}")
 
     for name in required:
         value = config[name]
@@ -38,11 +43,14 @@ def read_config(path):
             or not math.isfinite(value)
             or value <= 0
         ):
-            raise ValueError(
-                f"{name} must be a positive, finite number."
-            )
+            raise ValueError(f"{name} must be a positive, finite number.")
 
-    return GridConfig(field_width_um=config["field_width_um"],field_height_um=config["field_height_um"],square_size_um=config["square_size_um"])
+    return GridConfig(
+        field_width_um=config["field_width_um"],
+        field_height_um=config["field_height_um"],
+        square_size_um=config["square_size_um"],
+    )
+
 
 def make_grid(field_width_um, field_height_um, square_size_um):
     """Return measurement-square IDs, indices, and centre coordinates.
@@ -75,7 +83,7 @@ def make_grid(field_width_um, field_height_um, square_size_um):
     row_count = field_height_um / square_size_um
 
     if col_count != round(col_count) or row_count != round(row_count):
-    	raise ValueError("Field dimensions must be multiples of square_size_um.")
+        raise ValueError("Field dimensions must be multiples of square_size_um.")
 
     n_cols = round(col_count)
     n_rows = round(row_count)
@@ -94,6 +102,7 @@ def make_grid(field_width_um, field_height_um, square_size_um):
 
     return grid
 
+
 def write_coordinates(grid, path):
     """Write grid coordinates to a new CSV, refusing to overwrite a file."""
     with open(path, "x", encoding="utf-8", newline="") as fh:
@@ -101,7 +110,16 @@ def write_coordinates(grid, path):
         writer.writerow(["square_id", "array_row", "array_col", "x_um", "y_um"])
 
         for square_id, square in grid.items():
-            writer.writerow([square_id,square["array_row"],square["array_col"],square["x_um"],square["y_um"]])
+            writer.writerow(
+                [
+                    square_id,
+                    square["array_row"],
+                    square["array_col"],
+                    square["x_um"],
+                    square["y_um"],
+                ]
+            )
+
 
 def main():
     """Read terminal arguments and generate the coordinates file."""
@@ -124,6 +142,7 @@ def main():
     write_coordinates(grid, args.output)
 
     print(f"Wrote {args.output}")
+
 
 if __name__ == "__main__":
     main()

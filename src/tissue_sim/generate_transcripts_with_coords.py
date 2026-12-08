@@ -204,7 +204,9 @@ def main():
     parser.add_argument("--cells", type=Path, required=True)
     parser.add_argument("--programs", type=Path, required=True)
     parser.add_argument(
-        "--config", type=Path, default=DEFAULT_CONFIG_PATH,
+        "--config",
+        type=Path,
+        default=DEFAULT_CONFIG_PATH,
         help="YAML configuration for scientific defaults",
     )
     parser.add_argument("--out-dir", type=Path, default=Path("output"))
@@ -218,9 +220,7 @@ def main():
         type=float,
         help="Override the YAML measurement square size in µm for this input grid",
     )
-    parser.add_argument(
-        "--seed", type=int, help="Override the YAML random seed"
-    )
+    parser.add_argument("--seed", type=int, help="Override the YAML random seed")
     args = parser.parse_args()
 
     import pandas as pd
@@ -234,7 +234,9 @@ def main():
         )
     programs, gene_names, means = load_expression_programs(args.programs)
     config = read_simulation_config(args.config)
-    config_means = dict(zip(config.cell_types, config.mean_transcripts_per_type, strict=True))
+    config_means = dict(
+        zip(config.cell_types, config.mean_transcripts_per_type, strict=True)
+    )
     if args.mean_transcripts is not None:
         config_means = dict.fromkeys(programs, args.mean_transcripts)
     all_means = config_means | means
@@ -245,7 +247,9 @@ def main():
             "Supply means in --programs, --config or --mean-transcripts."
         )
     means = {name: all_means[name] for name in programs}
-    square_size = config.square_size_um if args.square_size is None else args.square_size
+    square_size = (
+        config.square_size_um if args.square_size is None else args.square_size
+    )
     seed = config.seed if args.seed is None else args.seed
     transcripts = generate_transcripts(
         cells,

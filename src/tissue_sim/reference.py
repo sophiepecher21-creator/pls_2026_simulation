@@ -3,9 +3,7 @@
 import pandas as pd
 
 
-def generate_reference(
-    programs, genes, means, n_per_type, rng, sequencing_depth=1.0
-):
+def generate_reference(programs, genes, means, n_per_type, rng, sequencing_depth=1.0):
     """Return independently sampled reference count and label DataFrames.
 
     programs maps types to true gene probabilities, means to captured transcripts
@@ -20,9 +18,9 @@ def generate_reference(
         for _ in range(n_per_type):
             cell_id = f"ref_{len(rows) + 1:04d}"
             counts = rng.multinomial(
-		rng.poisson(means[cell_type] * sequencing_depth),
-		probabilities,
-	    )
+                rng.poisson(means[cell_type] * sequencing_depth),
+                probabilities,
+            )
             rows.append([cell_id, *counts])
             labels.append([cell_id, cell_type])
     return (
