@@ -1,4 +1,3 @@
-
 #!/usr/bin/env nextflow
 /*
  * Programming for Life Sciences — Week 12 skeleton.
