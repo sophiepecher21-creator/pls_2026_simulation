@@ -25,10 +25,15 @@ from tissue_sim.expression_programs import (
 from tissue_sim.generate_transcripts_with_coords import generate_transcripts
 from tissue_sim.make_grid_csv import make_grid
 from tissue_sim.place_cells import place_cells
-from tissue_sim.provenance import (git_clean,git_commit,read_manifest,require_verified,stamp,)
+from tissue_sim.provenance import (
+    git_clean,
+    git_commit,
+    read_manifest,
+    require_verified,
+    stamp,
+)
 from tissue_sim.reference import generate_reference
 from tissue_sim.validate import validate_dataset
-
 
 
 @dataclass
@@ -111,7 +116,11 @@ def simulate(config):
     )
     counts, composition = aggregate_transcripts(coordinates, transcripts, genes)
     reference_counts, reference_labels = generate_reference(
-        programs, genes, means, config.reference_n_per_type, rng,
+        programs,
+        genes,
+        means,
+        config.reference_n_per_type,
+        rng,
         sequencing_depth=config.sequencing_depth,
     )
     params = asdict(config)
@@ -216,9 +225,7 @@ def run(config_path, raw_dir, out_dir, overrides=None):
     metadata.update(
         command=sys.argv,
         platform=platform.platform(),
-        packages={
-            name: version(name) for name in ("tissue-sim", "numpy", "pandas")
-        },
+        packages={name: version(name) for name in ("tissue-sim", "numpy", "pandas")},
         config_sha256=hashlib.sha256(Path(config_path).read_bytes()).hexdigest(),
         config_resolved=asdict(config),
         raw_data_dir=str(raw_dir),
@@ -239,45 +246,50 @@ def main():
         description=__doc__,
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
         epilog="CLI overrides take precedence over YAML values. "
-               "Omitted overrides retain the corresponding YAML values.",
+        "Omitted overrides retain the corresponding YAML values.",
     )
 
     parser.add_argument(
-        "--config", type=Path,
+        "--config",
+        type=Path,
         default=DEFAULT_CONFIG_PATH,
-        help="Path to the YAML configuration file. All parameters must be explicitly defined."
+        help="Path to the YAML configuration file. All parameters must be explicitly defined.",
     )
 
     parser.add_argument(
-        "--data-dir", type=Path,
+        "--data-dir",
+        type=Path,
         default=Path("data/raw"),
-        help="Directory containing the read-only course data."
+        help="Directory containing the read-only course data.",
     )
 
     parser.add_argument(
-        "--out-dir", type=Path, required=True,
-        help="New directory for simulation results."
+        "--out-dir",
+        type=Path,
+        required=True,
+        help="New directory for simulation results.",
     )
 
+    parser.add_argument("--seed", type=int, help="Override the random seed.")
     parser.add_argument(
-        "--seed", type=int,
-        help="Override the random seed."
+        "--marker-boost",
+        type=float,
+        help="Override marker gene expression fold-change.",
     )
     parser.add_argument(
-        "--marker-boost", type=float,
-        help="Override marker gene expression fold-change."
+        "--n-marker-genes",
+        type=int,
+        help="Override the number of marker genes per cell type.",
     )
     parser.add_argument(
-        "--n-marker-genes", type=int,
-        help="Override the number of marker genes per cell type."
+        "--sequencing-depth",
+        type=float,
+        help="Override reference sequencing depth multiplier.",
     )
     parser.add_argument(
-        "--sequencing-depth", type=float,
-        help="Override reference sequencing depth multiplier."
-    )
-    parser.add_argument(
-        "--reference-n-per-type", type=int,
-        help="Override the number of reference cells per type."
+        "--reference-n-per-type",
+        type=int,
+        help="Override the number of reference cells per type.",
     )
 
     args = parser.parse_args()
@@ -295,7 +307,9 @@ def main():
     }
 
     result = run(
-        args.config, args.data_dir, args.out_dir,
+        args.config,
+        args.data_dir,
+        args.out_dir,
         overrides=overrides,
     )
 

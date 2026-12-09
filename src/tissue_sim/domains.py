@@ -16,7 +16,6 @@ Empty squares have cell_id=0.
 Prefer the complete cell-placement table to include every placed cell.
 """
 
-
 from collections.abc import Mapping, Sequence
 from collections.abc import Set as AbstractSet
 from numbers import Real
@@ -26,11 +25,11 @@ import pandas as pd
 from numpy.typing import ArrayLike
 
 __all__ = [
-	"assign_cell_types", 
-	"build_domains_dataframe", 
-	"get_domain_id",
-	"cells_from_placement",
-	"domains_from_csv",
+    "assign_cell_types",
+    "build_domains_dataframe",
+    "get_domain_id",
+    "cells_from_placement",
+    "domains_from_csv",
 ]
 
 
@@ -45,6 +44,7 @@ def _finite_number(value: float, name: str) -> float:
     if not np.isfinite(number):
         raise ValueError(f"{name} must be a finite real number")
     return number
+
 
 def _validate_position(
     x: float, y: float, K: int, field_width_um: float
@@ -64,6 +64,7 @@ def _validate_position(
     if y < 0:
         raise ValueError("y must be nonnegative")
     return width, x, y
+
 
 def get_domain_id(x: float, y: float, K: int, field_width_um: float) -> int:
     """Return the equal-width vertical strip containing a physical position.
@@ -131,9 +132,7 @@ def _position_domains(
     if not positions_df.columns.is_unique:
         raise ValueError("DataFrame column names must be unique")
     if not {x_column, y_column}.issubset(positions_df.columns):
-        raise ValueError(
-            f"positions must contain {x_column} and {y_column} columns"
-        )
+        raise ValueError(f"positions must contain {x_column} and {y_column} columns")
 
     labels = []
     for row, (x, y) in enumerate(
@@ -147,6 +146,7 @@ def _position_domains(
             ) from exc
 
     return np.asarray(labels, dtype=np.int64)
+
 
 def _validate_sampling_inputs(
     cell_types: Sequence[str],
@@ -200,16 +200,14 @@ def _validate_sampling_inputs(
 def _square_domains(
     coordinates_df: pd.DataFrame, K: int, field_width_um: float
 ) -> np.ndarray:
-    """Validate square IDs and return domains from square centres."""    
+    """Validate square IDs and return domains from square centres."""
     domains = _position_domains(coordinates_df, K, field_width_um, "x_um", "y_um")
 
     if "square_id" not in coordinates_df:
         raise ValueError("coordinates_df must contain square_id")
 
     ids = coordinates_df["square_id"]
-    if ids.isna().any() or any(
-        not isinstance(s, str) or not s.strip() for s in ids
-    ):
+    if ids.isna().any() or any(not isinstance(s, str) or not s.strip() for s in ids):
         raise ValueError("square_id values must be nonmissing, nonblank strings")
     if not ids.is_unique:
         raise ValueError("square_id values must be unique")
@@ -243,13 +241,10 @@ def cells_from_placement(placement_df: pd.DataFrame) -> pd.DataFrame:
         If a required column is missing.
     ValueError
         If one cell_id has conflicting centres or radii.
-    """   
-
+    """
 
     cells = (
-        placement_df[
-            ["cell_id", "center_x_um", "center_y_um", "radius_um"]
-        ]
+        placement_df[["cell_id", "center_x_um", "center_y_um", "radius_um"]]
         .loc[lambda df: ~df["cell_id"].isin([0, "0"])]
         .dropna(subset=["cell_id"])
         .drop_duplicates()
@@ -313,7 +308,9 @@ def assign_cell_types(
         For invalid geometry, coordinates, names, probabilities, RNG, or columns.
         All validation completes before any random draws are made.
     """
-    domains = _position_domains(cells_df, K, field_width_um, "center_x_um", "center_y_um")
+    domains = _position_domains(
+        cells_df, K, field_width_um, "center_x_um", "center_y_um"
+    )
     if {"domain", "cell_type"}.intersection(cells_df.columns):
         raise ValueError("cells_df already contains domain or cell_type columns")
     names, probabilities = _validate_sampling_inputs(
@@ -326,7 +323,6 @@ def assign_cell_types(
         [rng.choice(names, p=probabilities[d]) for d in domains], dtype="string"
     )
     return result
-
 
 
 def build_domains_dataframe(
@@ -371,11 +367,7 @@ def build_domains_dataframe(
     return result
 
 
-
-
-def domains_from_csv(
-    path, K, field_width_um, cell_types, domain_probabilities, rng
-):
+def domains_from_csv(path, K, field_width_um, cell_types, domain_probabilities, rng):
     """Add annotations to the original coordinates.csv.
 
     domain describes each grid-square centre.
@@ -389,24 +381,20 @@ def domains_from_csv(
         All original columns plus domain and cell_type.
         The same CSV file is updated.
     """
-    grid = pd.read_csv(
-        path, dtype={"square_id": "string", "cell_id": "string"}
-    )
+    grid = pd.read_csv(path, dtype={"square_id": "string", "cell_id": "string"})
 
     square_domains = build_domains_dataframe(grid, K, field_width_um)
     cells = assign_cell_types(
         cells_from_placement(grid),
-        K, field_width_um, cell_types, domain_probabilities, rng,
+        K,
+        field_width_um,
+        cell_types,
+        domain_probabilities,
+        rng,
     )
 
     grid["domain"] = square_domains["domain"]
-    grid["cell_type"] = grid["cell_id"].map(
-        cells.set_index("cell_id")["cell_type"]
-    )
+    grid["cell_type"] = grid["cell_id"].map(cells.set_index("cell_id")["cell_type"])
 
     grid.to_csv(path, index=False)
     return grid
-
-
-
-

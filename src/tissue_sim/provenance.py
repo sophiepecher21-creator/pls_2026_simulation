@@ -24,10 +24,7 @@ def write_manifest(hashes, path):
     """Write hashes in sorted order, using the sha256sum format."""
     path = Path(path)
     path.write_text(
-        "".join(
-            f"{digest}  {name}\n"
-            for name, digest in sorted(hashes.items())
-        ),
+        "".join(f"{digest}  {name}\n" for name, digest in sorted(hashes.items())),
         encoding="utf-8",
     )
 
@@ -70,9 +67,7 @@ def require_verified(root, manifest_path):
 
     if any(report.values()):
         details = "; ".join(
-            f"{kind}: {sorted(names)}"
-            for kind, names in report.items()
-            if names
+            f"{kind}: {sorted(names)}" for kind, names in report.items() if names
         )
         raise ValueError(f"Raw-data verification failed: {details}")
 
@@ -104,6 +99,7 @@ def git_commit():
     except FileNotFoundError:
         return None
 
+
 def git_clean():
     """Return True if the code's repository has no uncommitted changes."""
     try:
@@ -118,6 +114,7 @@ def git_clean():
 
     except FileNotFoundError:
         return False
+
 
 def stamp(config_path, seed, manifest_path):
     """Return code/configuration provenance for a seeded simulation run.
