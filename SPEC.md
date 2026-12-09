@@ -177,3 +177,13 @@ Both criteria are tested in `tests/test_week10.py`.
 The container image uses a pinned base image, versioned dependencies and fixed hash seed and thread-count settings. Raw data and generated results remain outside the image.
 
 Verification: Container build and smoke test passed. The inside/outside comparison using identical course data (58 files), configuration and seed resulted in seven of nine scientific output files being bitwise identical. Transcript coordinates and the expression program correlation matrix agreed within an absolute tolerance of 1e-12 (rtol=0). These differences are consistent with floating-point rounding across platforms. The Week 11 reproducibility criterion is satisfied within numerical tolerance.
+
+## Week 12 acceptance criteria
+
+1. **[Workflow / reproducibility test]** From a clean checkout with the required raw data and execution environment installed, a single Nextflow command generates all nine default parameter combinations and a combined dataset summary. Every generated dataset must pass contract validation. Repeating the unchanged command with `-resume` must reuse all completed tasks without recomputation.
+
+2. **[Continuous integration check]** GitHub Actions runs linting, formatting checks, unit tests and doctests on pushes and pull requests. The Nextflow Docker smoke test must generate a dataset using synthetic input and reuse both SIMULATE and COLLECT during an unchanged resume run. All checks must pass on main.
+
+Verification: Local Conda execution generated nine datasets, all of which passed contract validation. All ten workflow tasks were cached on resume. Changing the marker boost produced different count matrices for the same seed. All 146 Python tests and doctests passed.
+
+The Docker smoke test successfully executed SIMULATE and COLLECT, but its initial resume verification failed. Input staging was subsequently changed to task-local copies. Final Docker resume verification remains pending.
