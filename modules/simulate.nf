@@ -6,8 +6,9 @@
 
 process SIMULATE {
     tag "seed=${seed} boost=${marker_boost}"
-    container 'ghcr.io/sophiepecher21-creator/pls_2026_simulation:sha-297de84'      // your Week 11 image
+    container 'ghcr.io/sophiepecher21-creator/pls_2026_simulation:sha-297de84' // Week 11 image
     publishDir "${params.outdir}/datasets", mode: 'copy'
+    stageInMode 'copy'
 
     input:
     tuple val(seed), val(marker_boost)

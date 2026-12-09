@@ -139,10 +139,55 @@ Choose a new output directory for each run. Input data are mounted read-only; re
 
 GitHub Actions builds and tests the image using synthetic CI input and records scientific output checksums. Published images will be available through GitHub Packages. The image digest identifies the containerized software environment.
 
+## Run with Nextflow
+
+Install Nextflow in a separate Conda environment:
+
+```bash
+conda create -n nextflow -c bioconda nextflow
+conda activate nextflow
+```
+
+Prepare the course data as described above before running the workflow.
+
+Run the complete simulation workflow:
+
+```bash
+nextflow run main.nf -profile conda
+```
+
+Alternatively, use the containerized environment:
+
+```bash
+nextflow run main.nf -profile docker
+```
+
+The default workflow generates nine datasets using three seeds (1, 2, 3) and three marker boosts (2.0, 5.0, 10.0). Parameters can be overridden:
+
+```bash
+nextflow run main.nf -profile conda --seeds 1,2 --marker_boosts 5.0,10.0
+```
+
+SIMULATE generates one dataset per parameter combination. COLLECT summarizes the generated datasets, including cell and transcript counts.
+
+Outputs are published under `results/`, including:
+
+- `datasets/`: individual simulation datasets.
+- Combined dataset summary (datasets.csv).
+- `report.html`, `timeline.html` and `trace.txt`: workflow execution records.
+
+To reuse completed tasks, repeat the same command with `-resume`:
+
+```bash
+nextflow run main.nf -profile conda -resume
+```
+
+Keep the Nextflow working directory and cache to enable resuming. These generated files are excluded from Git.
+
 ## Check
 
 ```bash
-pytest --doctest-modules
+pytest --doctest-modules --ignore=work
 ruff check .
 ```
 
