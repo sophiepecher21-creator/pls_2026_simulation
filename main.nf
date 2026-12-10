@@ -13,8 +13,8 @@ nextflow.enable.dsl = 2
 include { SIMULATE } from './modules/simulate.nf'
 include { ANALYZE  } from './modules/analyze.nf'
 
-params.seeds      = '1,2,3'
-params.bin_sizes  = '8,16'
+params.seed      = '1,2,3'
+params.bin_size  = '8,16'
 params.outdir     = 'results'
 
 process COLLECT {
