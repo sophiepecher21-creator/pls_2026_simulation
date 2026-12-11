@@ -72,12 +72,6 @@
 - How I checked it: Successfully generated all nine datasets and confirmed that all ten tasks were cached with -resume. All five GitHub Actions checks passed.
 - Decision: Accepted the final implementation because both the local Conda execution and Docker execution in CI worked.
 
-## 11-12-2026 - `week13_notebook`
-- Prompt / question: How to measure the runtime of two functions, compare their outputs and calculate the speedup?
-- What it produced: Helped me implement compare() function.
-- How I checked it: Provided checks passed.
-- Decision: Accepted
-
 ## 11-12-2026 — Optimizing transcript generation
 
 - **Prompt / question:** How can we optimize transcript generation without changing the simulation results?
