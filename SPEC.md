@@ -187,3 +187,9 @@ Verification: Container build and smoke test passed. The inside/outside comparis
 Verification: Local Conda execution generated nine datasets, all of which passed contract validation. All ten workflow tasks were cached on resume. Changing the marker boost produced different count matrices for the same seed. All 146 Python tests and doctests passed.
 
 The Docker smoke test successfully executed SIMULATE and COLLECT, but its initial resume verification failed. Input staging was subsequently changed to task-local copies. Final Docker resume verification remains pending.
+
+## Week 13 — Performance
+
+1. **[characterization test]** After optimization, the pipeline produces output identical to the golden output recorded before it. 
+
+2. **[known-answer test]** The before and after runtimes are recorded, measured the same way, with the profile that justified the change.
