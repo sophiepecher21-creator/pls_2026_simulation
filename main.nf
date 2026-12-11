@@ -2,53 +2,56 @@
 /*
  * Programming for Life Sciences — Week 12 skeleton.
  *
- * A three-step pipeline: make a family of datasets, analyze each one, collect the scores.
+ * A two-step pipeline: make a family of datasets and collect their summaries.
  *
- *   nextflow run main.nf -profile conda --seeds 1,2,3 --bin_sizes 8,16
+ *   nextflow run main.nf -profile conda --seeds 1,2,3 --marker_boosts 2.0,5.0,10.0
  *   nextflow run main.nf -profile conda -resume
  */
 
 nextflow.enable.dsl = 2
 
 include { SIMULATE } from './modules/simulate.nf'
-include { ANALYZE  } from './modules/analyze.nf'
 
-params.seed      = '1,2,3'
-params.bin_size  = '8,16'
-params.outdir     = 'results'
+params.seeds         = '1,2,3'
+params.marker_boosts = '2.0,5.0,10.0'
+params.outdir        = 'results'
 
 process COLLECT {
     publishDir params.outdir, mode: 'copy'
 
     input:
-    path score_files
+    path summary_files
 
     output:
-    path 'scores.csv'
+    path 'datasets.csv'
 
     script:
     """
-    # Concatenate all score files, keeping only the first header.
-    head -n 1 \$(ls ${score_files} | head -n 1) > scores.csv
+    # Concatenate all summary files, keeping only the first header.
+    head -n 1 \$(ls ${summary_files} | head -n 1) > datasets.csv
 
-    for f in ${score_files}; do
-        tail -n +2 \$f >> scores.csv
+    for f in ${summary_files}; do
+        tail -n +2 \$f >> datasets.csv
     done
     """
 }
 
 workflow {
     // Create channels of parameter values.
-    seeds     = Channel.of(params.seeds.toString().split(',')).map { it.trim().toInteger() }
-    bin_sizes = Channel.of(params.bin_sizes.toString().split(',')).map { it.trim().toInteger() }
+    seeds = Channel.of(params.seeds.toString().split(',')).map { it.trim().toInteger() }
+    marker_boosts = Channel.of(params.marker_boosts.toString().split(',')).map { it.trim().toDouble() }
 
-    // Generate one dataset per seed.
-    datasets = SIMULATE(seeds)
+    // Generate one dataset per seed and marker boost combination.
+    datasets = SIMULATE(
+        seeds.combine(marker_boosts),
+        file("${projectDir}/run.py"),
+        file("${projectDir}/src"),
+        file("${projectDir}/pyproject.toml"),
+        file("${projectDir}/config/default.yaml"),
+        file("${projectDir}/data/raw"),
+        file("${projectDir}/data/raw_manifest.sha256")
+    )
 
-    // Analyze every dataset with every bin size.
-    scored = ANALYZE(datasets.combine(bin_sizes))
-
-    // Collect all score files into one CSV.
-    COLLECT(scored.collect())
+    // Collect all summary files into one CSV.
+    COLLECT(datasets.summaries.collect())
 }
-
