@@ -78,6 +78,28 @@
 - How I checked it: Provided checks passed.
 - Decision: Accepted
 
+## 11-12-2026 — Optimizing transcript generation
+
+- **Prompt / question:** How can we optimize transcript generation without changing the simulation results?
+- **What it produced:** Replacing creation of individual transcript dictionaries with NumPy operations and constructing DataFrames in batches for each cell.
+- **How I checked it:** Before optimization, I generated a golden dataset. After implementing the changes, I repeated the benchmark and compared the generated outputs with the golden dataset. All nine compared files were identical.
+- **What was wrong:** No functional problems were identified, but some formatting changes were required.
+- **Decision:** Keep the optimized implementation. The minimum measured runtime decreased from 0.3521 s to 0.1345 s.
+
+## 11-12-20261 — Optimizing dataset validation
+
+- **Prompt / question:** How to optimize validation?
+- **What it produced:** After inspecting `validate.py`, AI identified that `counts.csv` was read four times and its integer values were validated three times. It suggested reading and validating the counts only once and reusing the loaded data for subsequent checks.
+- **How I checked it:** I measured validation runtime before and after the changes using the same dataset. All 26 validation tests passed. Profiling confirmed that `_read_counts()` was called only once instead of three times.
+- **Decision:** Keep the simpler optimization. The minimum measured runtime decreased from 3.2827 s to 1.1863 s.
+
+## 11-12-2026 — Final verification and documentation
+
+- **Prompt / question:** How to verify and document both optimizations according to the Week 13 handout?
+- **What it produced:** AI suggested a final characterization test, profiling the pipeline again, saving the performance evidence, documenting the results and adding the two acceptance criteria to `SPEC.md`.
+- **How I checked it:** All nine compared simulation outputs were identical, all 145 unit tests and two doctests passed, and Ruff linting and formatting checks passed.
+- **What was wrong:** The total profiled runtime decreased from 87.346 s to 5.502 s.
+
 ## <date> — <what I was building>
 - Prompt / question: <what I asked the AI or wrote myself>
 - What it produced: <a line or two>
