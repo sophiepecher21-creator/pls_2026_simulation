@@ -59,14 +59,14 @@
 - What was wrong: it checked for `site-packages`, although the traceback contained none
 - Decision: edited - removed the unnecessary check and kept only `re.search()` to find the filename and line number
 
-## 2026-12-11 — Fixing the Nextflow workflow
+## 11-12-2026 — Fixing the Nextflow workflow
 - Prompt / question: Why is our Nextflow workflow failing and what do we need to change to make it work?
 - What it produced: Suggested changes to main.nf and simulate.nf to generate datasets for different combinations of seeds and marker boosts.
 - How I checked it: Ran Nextflow with one seed and two different marker boosts.
 - What was wrong: The workflow was also trying to run the ANALYZE process, which is not needed for our simulation group.
 - Decision: Edited the suggested solution and removed the ANALYZE process from the workflow while keeping the original module.
 
-## 2026-12-11 — Testing the workflow and CI
+## 11-12-2026 — Testing the workflow and CI
 - Prompt / question:  How can I check that our workflow works correctly and is compatible with the existing CI?
 - What it produced: Suggested testing the full parameter sweep, running Nextflow with -resume and checking the existing CI configuration.
 - How I checked it: Successfully generated all nine datasets and confirmed that all ten tasks were cached with -resume. All five GitHub Actions checks passed.
