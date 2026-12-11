@@ -1,0 +1,11 @@
+PASS: coordinates.csv
+PASS: counts.csv
+PASS: diagnostics/cells.csv
+PASS: diagnostics/transcripts.csv
+PASS: ground_truth/composition.csv
+PASS: ground_truth/domains.csv
+PASS: ground_truth/params.json
+PASS: reference/reference_counts.csv
+PASS: reference/reference_labels.csv
+
+All compared simulation outputs are identical.

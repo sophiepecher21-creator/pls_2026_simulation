@@ -136,15 +136,8 @@ def _same_order(actual, expected, path, key):
         )
 
 
-def check_ids_match(dataset):
-    """Check that counts.csv and coordinates.csv list the same squares in order.
-
-    dataset contains the simulated measurement tables; square_id identifies a
-    square, independent of physical units. Return None, or raise ValueError
-    naming the differing IDs, including an extra ID at the end of either file.
-    """
-    root = Path(dataset)
-    _, counts = _read_table(root / "counts.csv", ["square_id"])
+def _check_ids_match(root, counts):
+    """Compare already loaded counts with coordinates."""
     _, coords = _read_table(root / "coordinates.csv", ["square_id"])
     _same_order(
         [r["square_id"] for r in counts],
@@ -152,6 +145,16 @@ def check_ids_match(dataset):
         root / "counts.csv",
         "square_id",
     )
+
+
+def check_ids_match(dataset):
+    """Check that counts.csv and coordinates.csv list the same squares in order.
+
+    Return None on success or raise ValueError for mismatching IDs.
+    """
+    root = Path(dataset)
+    _, counts = _read_table(root / "counts.csv", ["square_id"])
+    _check_ids_match(root, counts)
 
 
 def check_composition_sums(dataset):
@@ -165,10 +168,16 @@ def check_composition_sums(dataset):
     """
     root = Path(dataset)
     genes, counts = _read_counts(root)
+    _check_composition_sums(root, genes, counts)
+
+
+def _check_composition_sums(root, genes, counts):
+    """Check composition sums using already validated counts."""
     expected = {row["square_id"]: sum(row[g] for g in genes) for row in counts}
     path = root / "ground_truth/composition.csv"
     _, composition = _read_table(path, ["square_id", "cell_type", "n_transcripts"])
     totals = dict.fromkeys(expected, 0)
+
     for row in composition:
         square = row["square_id"]
         if square not in totals:
@@ -179,6 +188,7 @@ def check_composition_sums(dataset):
         totals[square] += _integer(
             row["n_transcripts"], path, f"square_id={square!r}, n_transcripts"
         )
+
     for square, total in totals.items():
         if total != expected[square]:
             _fail(
@@ -461,20 +471,25 @@ def validate_dataset(path):
                 dataset / name,
                 f"required readable {'JSON' if name.endswith('.json') else 'CSV'} file is missing (contract section 2)",
             )
-    check_counts(dataset)
-    check_ids_match(dataset)
+
+    # Read and validate counts only once.
+    genes, counts = _read_counts(dataset)
+    _check_ids_match(dataset, counts)
+
     # Validate representation before totals so duplicate pairs are reported clearly.
     meta = _json(dataset / "metadata.json")
     _metadata(meta, dataset / "metadata.json")
     square_ids = _check_geometry(dataset, meta)
-    genes, _ = _read_counts(dataset)
+
     if len(genes) != meta["n_genes"]:
         _fail(
             dataset / "counts.csv",
             f"gene columns={len(genes)}; expected n_genes={meta['n_genes']}",
         )
+
     _check_ground_truth(dataset, meta, square_ids)
-    check_composition_sums(dataset)
+    _check_composition_sums(dataset, genes, counts)
+
     params = _json(dataset / "ground_truth/params.json")
     _params(params, meta, dataset / "ground_truth/params.json")
     _check_reference(dataset, meta, genes, params)

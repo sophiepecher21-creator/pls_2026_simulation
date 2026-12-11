@@ -1,0 +1,23 @@
+Run 1/5 completed
+Run 2/5 completed
+Run 3/5 completed
+Run 4/5 completed
+Run 5/5 completed
+
+generate_transcripts
+  Runs: [0.4019, 0.3552, 0.3521, 0.4084, 0.3527]
+  Min:  0.3521 s
+  Mean: 0.3741 s
+  Max:  0.4084 s
+
+aggregate_transcripts
+  Runs: [0.1313, 0.108, 0.1118, 0.1049, 0.1161]
+  Min:  0.1049 s
+  Mean: 0.1144 s
+  Max:  0.1313 s
+
+simulate
+  Runs: [1.1233, 1.0409, 1.0283, 1.1184, 1.0447]
+  Min:  1.0283 s
+  Mean: 1.0711 s
+  Max:  1.1233 s
