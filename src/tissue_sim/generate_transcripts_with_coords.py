@@ -141,7 +141,10 @@ def generate_transcripts(
         "x_um",
         "y_um",
     ]
-    transcripts = []
+    batches = []
+    transcript_id = 0
+    gene_names_array = np.asarray(gene_names)
+
     for cell in cells.sort_values("cell_id").itertuples(index=False):
         p_t = programs[cell.cell_type]
         n = int(rng.poisson(mean_transcripts[cell.cell_type]))
@@ -155,19 +158,45 @@ def generate_transcripts(
             y - cell.center_y_um
         ) ** 2 <= cell.radius_um**2
         inside &= (x >= 0) & (x < field_width_um) & (y >= 0) & (y < field_height_um)
-        for tx, ty, gi in zip(x[inside], y[inside], genes[inside], strict=True):
-            transcripts.append(
+        x = x[inside]
+        y = y[inside]
+        genes = genes[inside]
+
+        n_inside = len(x)
+
+        if not n_inside:
+            continue
+
+        # Calculate grid positions in bulk.
+        rows = np.floor(y / square_size).astype(int)
+        cols = np.floor(x / square_size).astype(int)
+
+        square_ids = [
+            f"sq_r{row:03d}_c{col:03d}" for row, col in zip(rows, cols, strict=True)
+        ]
+
+        # Create one DataFrame per cell.
+        batches.append(
+            pd.DataFrame(
                 {
-                    "transcript_id": len(transcripts),
-                    "square_id": get_square_id(float(tx), float(ty), square_size),
+                    "transcript_id": np.arange(transcript_id, transcript_id + n_inside),
+                    "square_id": square_ids,
                     "cell_id": cell.cell_id,
                     "cell_type": cell.cell_type,
-                    "gene": gene_names[gi],
-                    "x_um": float(tx),
-                    "y_um": float(ty),
-                }
+                    "gene": gene_names_array[genes],
+                    "x_um": x,
+                    "y_um": y,
+                },
+                columns=columns,
             )
-    return pd.DataFrame(transcripts, columns=columns)
+        )
+
+        transcript_id += n_inside
+
+    if not batches:
+        return pd.DataFrame(columns=columns)
+
+    return pd.concat(batches, ignore_index=True)
 
 
 # =============================================================================
