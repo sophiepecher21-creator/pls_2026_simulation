@@ -27,6 +27,7 @@ Interaction
 
 
 """
+
 from __future__ import annotations
 
 import argparse
@@ -97,10 +98,14 @@ PANEL_HINT = (
 class GroundTruth:
     """All data used by the ground-truth view."""
 
-    cells: pd.DataFrame  # index cell_id; center_x_um, center_y_um, radius_um, domain, cell_type
+    cells: (
+        pd.DataFrame
+    )  # index cell_id; center_x_um, center_y_um, radius_um, domain, cell_type
     composition: pd.DataFrame  # long format: square_id, cell_type, n_transcripts
     domains: pd.Series  # index square_id -> domain
-    programs: pd.DataFrame  # cell_type x gene: expression probabilities from params.json
+    programs: (
+        pd.DataFrame
+    )  # cell_type x gene: expression probabilities from params.json
 
     @property
     def cell_types(self) -> list[str]:
@@ -140,7 +145,9 @@ def load_dataset(
     name: str = "measured",
 ) -> Dataset:
     coords = pd.read_csv(coords_path).set_index(ID_COL)
-    missing_coord_columns = [column for column in COORD_COLS if column not in coords.columns]
+    missing_coord_columns = [
+        column for column in COORD_COLS if column not in coords.columns
+    ]
     if missing_coord_columns:
         raise ValueError(
             "Coordinates file is missing required columns: "
@@ -151,7 +158,9 @@ def load_dataset(
 
     counts = pd.read_csv(counts_path).set_index(ID_COL)
     # The counts file may repeat array_row / array_col / x_um / y_um: keep genes only.
-    counts = counts.drop(columns=[column for column in COORD_COLS if column in counts.columns])
+    counts = counts.drop(
+        columns=[column for column in COORD_COLS if column in counts.columns]
+    )
     counts = counts.apply(pd.to_numeric, errors="coerce").fillna(0)
 
     missing = coords.index.difference(counts.index)
@@ -258,7 +267,8 @@ def measured_hover(ds: Dataset) -> tuple[pd.Series, pd.Series]:
     full_text: list[str] = []
 
     for square_id, row, values in zip(
-    ds.coords.index, ds.coords.itertuples(), values_array, strict=True):
+        ds.coords.index, ds.coords.itertuples(), values_array, strict=True
+    ):
         header = square_header(square_id, row)
         nonzero = np.flatnonzero(values)
         if len(nonzero) == 0:
@@ -273,7 +283,9 @@ def measured_hover(ds: Dataset) -> tuple[pd.Series, pd.Series]:
         ]
         total_line = f"<br><br>total counts: {_fmt(values.sum())}<br>"
         short_text.append(
-            header + total_line + "<br>".join(cap_gene_lines(gene_lines, ds.hover_genes))
+            header
+            + total_line
+            + "<br>".join(cap_gene_lines(gene_lines, ds.hover_genes))
         )
         full_text.append(header + total_line + "<br>".join(gene_lines))
 
@@ -286,7 +298,9 @@ def measured_hover(ds: Dataset) -> tuple[pd.Series, pd.Series]:
 def truth_hover(ds: Dataset) -> tuple[pd.Series, pd.Series]:
     """Return abbreviated and complete ground-truth details for every square."""
     if ds.truth is None:
-        raise ValueError("Ground-truth hover details requested without ground-truth data.")
+        raise ValueError(
+            "Ground-truth hover details requested without ground-truth data."
+        )
 
     truth = ds.truth
     profiles = truth.type_profiles().reindex(columns=ds.counts.columns).fillna(0.0)
@@ -300,10 +314,14 @@ def truth_hover(ds: Dataset) -> tuple[pd.Series, pd.Series]:
     short_text: list[str] = []
     full_text: list[str] = []
 
-    for index, (square_id, row) in enumerate(zip(ds.coords.index, ds.coords.itertuples(), strict=True)):
+    for index, (square_id, row) in enumerate(
+        zip(ds.coords.index, ds.coords.itertuples(), strict=True)
+    ):
         domain = domains.loc[square_id]
         domain_label = "n/a" if pd.isna(domain) else _fmt(domain)
-        header = square_header(square_id, row) + f"<br>domain: {html.escape(domain_label)}"
+        header = (
+            square_header(square_id, row) + f"<br>domain: {html.escape(domain_label)}"
+        )
 
         values = measured[index]
         measured_total = values.sum()
@@ -324,22 +342,27 @@ def truth_hover(ds: Dataset) -> tuple[pd.Series, pd.Series]:
             composition = composition.sort_values("n_transcripts", ascending=False)
             for item in composition.itertuples():
                 cell_type = str(item.cell_type)
-                fraction = (item.n_transcripts / truth_total) if truth_total > 0 else 0.0
+                fraction = (
+                    (item.n_transcripts / truth_total) if truth_total > 0 else 0.0
+                )
                 lines.append(
                     f"&nbsp;&nbsp;{html.escape(cell_type)}: {_fmt(item.n_transcripts)} "
                     f"({fraction:.0%})"
                 )
                 if cell_type in profiles.index:
-                    estimated += float(item.n_transcripts) * profiles.loc[cell_type].to_numpy(dtype=float)
+                    estimated += float(item.n_transcripts) * profiles.loc[
+                        cell_type
+                    ].to_numpy(dtype=float)
                     present_types.append(cell_type)
 
         lines.append(f"<b>transcripts (measured): {_fmt(measured_total)}</b>")
         if present_types:
-            type_label = ", ".join(html.escape(cell_type) for cell_type in present_types)
+            type_label = ", ".join(
+                html.escape(cell_type) for cell_type in present_types
+            )
             lines += [
                 "",
-                "profile used: true expression program of "
-                f"{type_label} (params.json)",
+                f"profile used: true expression program of {type_label} (params.json)",
             ]
         lines += ["", "<i>gene: measured | expected | profile share</i>"]
 
@@ -382,9 +405,10 @@ class HoverDetailsCache:
         self.square_ids = list(ds.coords.index)
         self.position = {square_id: i for i, square_id in enumerate(self.square_ids)}
         self.rows = {
-        square_id: row
-        for square_id, row in zip(
-            self.square_ids, ds.coords.itertuples(), strict=True)
+            square_id: row
+            for square_id, row in zip(
+                self.square_ids, ds.coords.itertuples(), strict=True
+            )
         }
         self.genes = np.asarray(ds.counts.columns, dtype=object)
         self.measured = ds.counts.to_numpy(copy=False)
@@ -402,9 +426,7 @@ class HoverDetailsCache:
         self.domain_by_square: dict[object, object] = {}
         if ds.truth is not None:
             profiles = (
-                ds.truth.type_profiles()
-                .reindex(columns=ds.counts.columns)
-                .fillna(0.0)
+                ds.truth.type_profiles().reindex(columns=ds.counts.columns).fillna(0.0)
             )
             self.profile_arrays = {
                 str(cell_type): profiles.loc[cell_type].to_numpy(dtype=float, copy=True)
@@ -459,8 +481,10 @@ class HoverDetailsCache:
         ]
         total_line = f"<br><br>total counts: {_fmt(self.measured_totals[position])}<br>"
         full = header + total_line + "<br>".join(gene_lines)
-        short = header + total_line + "<br>".join(
-            cap_gene_lines(gene_lines, self.ds.hover_genes)
+        short = (
+            header
+            + total_line
+            + "<br>".join(cap_gene_lines(gene_lines, self.ds.hover_genes))
         )
         return short, full
 
@@ -497,11 +521,12 @@ class HoverDetailsCache:
 
         lines.append(f"<b>transcripts (measured): {_fmt(measured_total)}</b>")
         if present_types:
-            type_label = ", ".join(html.escape(cell_type) for cell_type in present_types)
+            type_label = ", ".join(
+                html.escape(cell_type) for cell_type in present_types
+            )
             lines += [
                 "",
-                "profile used: true expression program of "
-                f"{type_label} (params.json)",
+                f"profile used: true expression program of {type_label} (params.json)",
             ]
         lines += ["", "<i>gene: measured | expected | profile share</i>"]
 
@@ -522,9 +547,7 @@ class HoverDetailsCache:
             )
 
         full = "<br>".join(lines + gene_lines)
-        short = "<br>".join(
-            lines + cap_gene_lines(gene_lines, self.ds.hover_genes)
-        )
+        short = "<br>".join(lines + cap_gene_lines(gene_lines, self.ds.hover_genes))
         return short, full
 
 
@@ -553,7 +576,9 @@ def grid_matrix(ds: Dataset, values) -> tuple[np.ndarray, np.ndarray, np.ndarray
 def grid_edges(centres: np.ndarray, fallback_pitch: float) -> np.ndarray:
     """Infer mesh edges from centre positions, including single-row/column grids."""
     if len(centres) == 1:
-        return np.array([centres[0] - fallback_pitch / 2, centres[0] + fallback_pitch / 2])
+        return np.array(
+            [centres[0] - fallback_pitch / 2, centres[0] + fallback_pitch / 2]
+        )
     edges = np.empty(len(centres) + 1, dtype=float)
     edges[1:-1] = (centres[:-1] + centres[1:]) / 2
     edges[0] = centres[0] - (centres[1] - centres[0]) / 2
@@ -601,8 +626,7 @@ def draw_counts_view(ax, ds: Dataset) -> ScalarMappable:
 
     # Preserve fixed-size square geometry for irregularly spaced coordinates.
     face_colours = [
-        EMPTY_COLOUR if value <= 0 else cmap(norm(float(value)))
-        for value in totals
+        EMPTY_COLOUR if value <= 0 else cmap(norm(float(value))) for value in totals
     ]
     collection = PatchCollection(
         make_square_patches(ds),
@@ -631,7 +655,6 @@ def _domain_border_segments(ds: Dataset) -> list[list[tuple[float, float]]]:
         for row in data.itertuples()
         if pd.notna(row.domain)
     }
-
 
     segments: list[list[tuple[float, float]]] = []
     for row in data.itertuples():
@@ -673,16 +696,22 @@ def draw_truth_view(ax, ds: Dataset) -> None:
             composition.groupby(ID_COL)["n_transcripts"].idxmax()
         ]
         dominant_by_square = {
-            row[ID_COL]: str(row["cell_type"])
-            for _, row in dominant.iterrows()
+            row[ID_COL]: str(row["cell_type"]) for _, row in dominant.iterrows()
         }
 
-    type_codes = {cell_type: index + 1 for index, cell_type in enumerate(truth.cell_types)}
+    type_codes = {
+        cell_type: index + 1 for index, cell_type in enumerate(truth.cell_types)
+    }
     square_codes = np.array(
-        [type_codes.get(dominant_by_square.get(square_id), 0) for square_id in ds.coords.index],
+        [
+            type_codes.get(dominant_by_square.get(square_id), 0)
+            for square_id in ds.coords.index
+        ],
         dtype=float,
     )
-    palette = [EMPTY_COLOUR] + [lighten(colours[cell_type], 0.55) for cell_type in truth.cell_types]
+    palette = [EMPTY_COLOUR] + [
+        lighten(colours[cell_type], 0.55) for cell_type in truth.cell_types
+    ]
     if is_regular_grid(ds):
         x_centres, y_centres, matrix = grid_matrix(ds, square_codes)
         x_edges = grid_edges(x_centres, infer_pitch(ds.coords["x_um"]))
@@ -847,7 +876,9 @@ class SpatialCanvas(FigureCanvasQTAgg):
     def set_active_view(self, view: View, square_count: int) -> None:
         """Show a previously-created view without rebuilding its Matplotlib artists."""
         if not self._prepared:
-            raise RuntimeError("prepare_views() must be called before set_active_view().")
+            raise RuntimeError(
+                "prepare_views() must be called before set_active_view()."
+            )
 
         for view_name, artists in self._artists_by_view.items():
             visible = view_name == view.name
@@ -863,7 +894,9 @@ class SpatialCanvas(FigureCanvasQTAgg):
 
 
 class SpatialViewerWindow(QMainWindow):
-    def __init__(self, dataset: Dataset, window_title: str = "Spatial transcriptomics viewer"):
+    def __init__(
+        self, dataset: Dataset, window_title: str = "Spatial transcriptomics viewer"
+    ):
         super().__init__()
         self.dataset = dataset
         self.views = [view for view in VIEWS if view.available(dataset)]
@@ -910,7 +943,9 @@ class SpatialViewerWindow(QMainWindow):
         for view in self.views:
             button = QPushButton(view.name)
             button.setCheckable(True)
-            button.clicked.connect(lambda checked=False, selected=view: self.set_view(selected))
+            button.clicked.connect(
+                lambda checked=False, selected=view: self.set_view(selected)
+            )
             self.view_button_group.addButton(button)
             self.view_buttons[view.name] = button
             view_row.addWidget(button)
@@ -970,7 +1005,9 @@ class SpatialViewerWindow(QMainWindow):
         self.canvas.mpl_connect("motion_notify_event", self._on_mouse_move)
         self.canvas.mpl_connect("button_press_event", self._on_mouse_click)
 
-    def _nearest_centre(self, sorted_centres: np.ndarray, coordinate: float) -> float | None:
+    def _nearest_centre(
+        self, sorted_centres: np.ndarray, coordinate: float
+    ) -> float | None:
         if len(sorted_centres) == 0:
             return None
         position = int(np.searchsorted(sorted_centres, coordinate))
@@ -1089,7 +1126,9 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument("--cells", help="ground truth: cells.csv")
     parser.add_argument("--composition", help="ground truth: composition.csv")
     parser.add_argument("--domains", help="ground truth: domains.csv")
-    parser.add_argument("--params", help="ground truth: params.json (true expression programs)")
+    parser.add_argument(
+        "--params", help="ground truth: params.json (true expression programs)"
+    )
     parser.add_argument(
         "--hover-genes",
         type=int,
@@ -1146,10 +1185,19 @@ def main(argv: list[str] | None = None) -> int:
     if args.hover_genes < 0:
         parser.error("--hover-genes must be zero or a positive integer")
 
-    explicit_paths = [args.coords, args.counts, args.cells, args.composition, args.domains, args.params]
+    explicit_paths = [
+        args.coords,
+        args.counts,
+        args.cells,
+        args.composition,
+        args.domains,
+        args.params,
+    ]
     if args.run:
         if any(explicit_paths):
-            parser.error("use either --run_XXX / --run RUN_ID or explicit file paths, not both")
+            parser.error(
+                "use either --run_XXX / --run RUN_ID or explicit file paths, not both"
+            )
         paths = _paths_for_run(args.run)
         missing_paths = [path for path in paths.values() if not path.is_file()]
         if missing_paths:
@@ -1159,11 +1207,20 @@ def main(argv: list[str] | None = None) -> int:
             )
         coords_path = paths["coords"]
         counts_path = paths["counts"]
-        truth_paths = [paths["cells"], paths["composition"], paths["domains"], paths["params"]]
-        print(f"[info] loading simulation run from {Path('results') / (args.run if args.run.startswith('run_') else f'run_{args.run}')}")
+        truth_paths = [
+            paths["cells"],
+            paths["composition"],
+            paths["domains"],
+            paths["params"],
+        ]
+        print(
+            f"[info] loading simulation run from {Path('results') / (args.run if args.run.startswith('run_') else f'run_{args.run}')}"
+        )
     else:
         if not args.coords or not args.counts:
-            parser.error("provide --run_XXX (e.g. --run_009) or both --coords and --counts")
+            parser.error(
+                "provide --run_XXX (e.g. --run_009) or both --coords and --counts"
+            )
         coords_path = args.coords
         counts_path = args.counts
         truth_paths = [args.cells, args.composition, args.domains, args.params]
