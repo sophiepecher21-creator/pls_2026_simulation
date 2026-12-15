@@ -139,6 +139,24 @@ Choose a new output directory for each run. Input data are mounted read-only; re
 
 GitHub Actions builds and tests the image using synthetic CI input and records scientific output checksums. Published images will be available through GitHub Packages. The image digest identifies the containerized software environment.
 
+## Visualisation
+
+To visualise the simulation results, use the included spatial viewer:
+
+```bash
+python src/tissue_sim/spatial_viewer.py --run results/run_001
+```
+
+Replace `results/run_001` with the output directory of the simulation run you want to inspect.
+
+The viewer provides a visual representation of the generated spatial transcriptomics readout alongside the corresponding ground truth, allowing you to compare the simulated data with the underlying tissue composition and spatial organisation.
+
+For available viewer options, run:
+
+```bash
+python src/tissue_sim/spatial_viewer.py --help
+```
+
 ## Check
 
 ```bash

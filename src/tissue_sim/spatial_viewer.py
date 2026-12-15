@@ -25,24 +25,7 @@ Interaction
       releases any pinned square.
     * The Matplotlib navigation toolbar supports pan, zoom, and figure export.
 
-Usage
------
-    # Load a complete simulation run using its standard results/ folder structure
-    python spatial_viewer_qt.py --run_009
 
-    # Equivalent explicit form
-    python spatial_viewer_qt.py --run run_009
-
-    # Alternatively, pass individual files manually
-    python spatial_viewer_qt.py --coords coords.csv --counts counts.csv \
-        --cells cells.csv --composition composition.csv \
-        --domains domains.csv --params params.json
-
-    # Measured counts view only (ground-truth files are optional)
-    python spatial_viewer_qt.py --coords coords.csv --counts counts.csv
-
-Dependencies: PySide6, matplotlib, pandas, numpy.
-No Plotly, browser, or additional third-party packages are used.
 """
 from __future__ import annotations
 
@@ -59,7 +42,6 @@ import numpy as np
 import pandas as pd
 
 from matplotlib import colors as mpl_colors
-from matplotlib import colormaps
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg, NavigationToolbar2QT
 from matplotlib.collections import LineCollection, PatchCollection
 from matplotlib.figure import Figure
@@ -275,7 +257,8 @@ def measured_hover(ds: Dataset) -> tuple[pd.Series, pd.Series]:
     short_text: list[str] = []
     full_text: list[str] = []
 
-    for square_id, row, values in zip(ds.coords.index, ds.coords.itertuples(), values_array):
+    for square_id, row, values in zip(
+    ds.coords.index, ds.coords.itertuples(), values_array, strict=True):
         header = square_header(square_id, row)
         nonzero = np.flatnonzero(values)
         if len(nonzero) == 0:
@@ -317,7 +300,7 @@ def truth_hover(ds: Dataset) -> tuple[pd.Series, pd.Series]:
     short_text: list[str] = []
     full_text: list[str] = []
 
-    for index, (square_id, row) in enumerate(zip(ds.coords.index, ds.coords.itertuples())):
+    for index, (square_id, row) in enumerate(zip(ds.coords.index, ds.coords.itertuples(), strict=True)):
         domain = domains.loc[square_id]
         domain_label = "n/a" if pd.isna(domain) else _fmt(domain)
         header = square_header(square_id, row) + f"<br>domain: {html.escape(domain_label)}"
@@ -399,8 +382,9 @@ class HoverDetailsCache:
         self.square_ids = list(ds.coords.index)
         self.position = {square_id: i for i, square_id in enumerate(self.square_ids)}
         self.rows = {
-            square_id: row
-            for square_id, row in zip(self.square_ids, ds.coords.itertuples())
+        square_id: row
+        for square_id, row in zip(
+            self.square_ids, ds.coords.itertuples(), strict=True)
         }
         self.genes = np.asarray(ds.counts.columns, dtype=object)
         self.measured = ds.counts.to_numpy(copy=False)
@@ -647,10 +631,7 @@ def _domain_border_segments(ds: Dataset) -> list[list[tuple[float, float]]]:
         for row in data.itertuples()
         if pd.notna(row.domain)
     }
-    xy_lookup = {
-        (row.array_row, row.array_col): (float(row.x_um), float(row.y_um))
-        for row in data.itertuples()
-    }
+
 
     segments: list[list[tuple[float, float]]] = []
     for row in data.itertuples():
@@ -899,7 +880,9 @@ class SpatialViewerWindow(QMainWindow):
         self._pitch_y = infer_pitch(dataset.coords["y_um"])
         self._coordinate_to_square = {
             (float(row.x_um), float(row.y_um)): square_id
-            for square_id, row in zip(dataset.coords.index, dataset.coords.itertuples())
+            for square_id, row in zip(
+                dataset.coords.index, dataset.coords.itertuples(), strict=True
+            )
         }
 
         self.setWindowTitle(window_title)
