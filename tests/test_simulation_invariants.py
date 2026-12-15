@@ -119,6 +119,8 @@ def test_duplicating_transcripts_doubles_both_aggregates(aggregation_inputs):
     expected_composition = composition.copy()
     expected_composition["n_transcripts"] *= 2
     pd.testing.assert_frame_equal(doubled_composition, expected_composition)
+
+
 def test_four_8um_bins_sum_to_each_16um_bin_gene_by_gene():
     """[property] Four adjacent 8 µm bins exactly form each 16 µm bin."""
     coordinates = pd.DataFrame(
@@ -150,9 +152,7 @@ def test_four_8um_bins_sum_to_each_16um_bin_gene_by_gene():
         ]
     )
     counts, _ = aggregate_transcripts(coordinates, transcripts, genes)
-    table = coordinates.merge(
-        counts, on="square_id", validate="one_to_one"
-    )
+    table = coordinates.merge(counts, on="square_id", validate="one_to_one")
 
     def bin_counts(squares_per_side):
         return table.groupby(
@@ -166,12 +166,8 @@ def test_four_8um_bins_sum_to_each_16um_bin_gene_by_gene():
     fine = bin_counts(4)
     coarse = bin_counts(8)
 
-    assert fine.index.tolist() == [
-        (row, col) for row in range(4) for col in range(6)
-    ]
-    assert coarse.index.tolist() == [
-        (row, col) for row in range(2) for col in range(3)
-    ]
+    assert fine.index.tolist() == [(row, col) for row in range(4) for col in range(6)]
+    assert coarse.index.tolist() == [(row, col) for row in range(2) for col in range(3)]
 
     # For bin row i: four rows contain 4i+1 through 4i+4
     # transcripts each, repeated across four columns.
@@ -188,9 +184,7 @@ def test_four_8um_bins_sum_to_each_16um_bin_gene_by_gene():
             ],
             genes,
         ]
-        pd.testing.assert_series_equal(
-            children.sum(), values, check_names=False
-        )
+        pd.testing.assert_series_equal(children.sum(), values, check_names=False)
         assert values.tolist() == [
             512 * row + 288,
             512 * col + 288,

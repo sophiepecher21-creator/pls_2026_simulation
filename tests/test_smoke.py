@@ -140,6 +140,7 @@ def test_config_safe_loading(tmp_path, small_config):
     with pytest.raises(yaml.YAMLError):
         read_simulation_config(path)
 
+
 def test_exact_8_to_16_aggregation(small_config):
     result = simulate(small_config)
     genes = result.counts.columns[1:]

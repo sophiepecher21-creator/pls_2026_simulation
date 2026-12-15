@@ -1,0 +1,51 @@
+Fri Dec 11 23:12:00 2026    profiling/final.prof
+
+         22877370 function calls (22843669 primitive calls) in 5.502 seconds
+
+   Ordered by: internal time
+   List reduced from 4363 to 20 due to restriction <20>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.560    0.560    2.409    2.409 validate.py:96(_read_counts)
+  2659022    0.452    0.000    1.603    0.000 validate.py:87(_integer)
+  2659022    0.447    0.000    1.151    0.000 __init__.py:168(fullmatch)
+       52    0.418    0.008    0.630    0.012 csvs.py:317(_save_chunk)
+  2661285    0.359    0.000    0.530    0.000 __init__.py:272(_compile)
+      126    0.256    0.002    0.256    0.002 {built-in method _imp.create_dynamic}
+  2659103    0.211    0.000    0.211    0.000 {method 'fullmatch' of 're.Pattern' objects}
+     1154    0.178    0.000    0.178    0.000 {method 'read' of '_io.BufferedReader' objects}
+      734    0.165    0.000    0.165    0.000 {method 'astype' of 'numpy.ndarray' objects}
+3078672/3077934    0.163    0.000    0.197    0.000 {built-in method builtins.isinstance}
+    14309    0.145    0.000    0.145    0.000 {built-in method numpy.array}
+   134550    0.121    0.000    0.216    0.000 csv.py:107(__next__)
+   135055    0.113    0.000    0.233    0.000 {built-in method builtins.any}
+  3139288    0.105    0.000    0.105    0.000 validate.py:63(<genexpr>)
+     1087    0.102    0.000    0.102    0.000 {built-in method io.open_code}
+  2585600    0.100    0.000    0.100    0.000 validate.py:176(<genexpr>)
+      300    0.092    0.000    0.092    0.000 generate_transcripts_with_coords.py:174(<listcomp>)
+    25904    0.088    0.000    0.189    0.000 {built-in method builtins.sum}
+       12    0.077    0.006    0.077    0.006 {method 'poll' of 'select.poll' objects}
+        3    0.068    0.023    0.081    0.027 _mixins.py:210(_cast_pointwise_result)
+
+
+Fri Dec 11 23:12:00 2026    profiling/final.prof
+
+         22877370 function calls (22843669 primitive calls) in 5.502 seconds
+
+   Ordered by: cumulative time
+   List reduced from 4363 to 11 due to restriction <'_read_counts|_integer|validate_dataset|generate_transcripts|aggregate_transcripts'>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.005    0.005    2.921    2.921 validate.py:458(validate_dataset)
+        1    0.560    0.560    2.409    2.409 validate.py:96(_read_counts)
+  2659022    0.452    0.000    1.603    0.000 validate.py:87(_integer)
+        1    0.025    0.025    0.273    0.273 generate_transcripts_with_coords.py:115(generate_transcripts)
+        1    0.001    0.001    0.165    0.165 aggregation.py:7(aggregate_transcripts)
+      300    0.092    0.000    0.092    0.000 generate_transcripts_with_coords.py:174(<listcomp>)
+      300    0.010    0.000    0.010    0.000 generate_transcripts_with_coords.py:59(place_transcripts_in_disk)
+       22    0.000    0.000    0.000    0.000 indexing.py:2347(_validate_integer)
+        1    0.000    0.000    0.000    0.000 cast.py:1537(maybe_cast_to_integer_array)
+        1    0.000    0.000    0.000    0.000 generate_transcripts_with_coords.py:1(<module>)
+       10    0.000    0.000    0.000    0.000 {method 'is_integer' of 'float' objects}
+
+

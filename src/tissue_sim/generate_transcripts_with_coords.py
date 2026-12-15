@@ -141,7 +141,10 @@ def generate_transcripts(
         "x_um",
         "y_um",
     ]
-    transcripts = []
+    batches = []
+    transcript_id = 0
+    gene_names_array = np.asarray(gene_names)
+
     for cell in cells.sort_values("cell_id").itertuples(index=False):
         p_t = programs[cell.cell_type]
         n = int(rng.poisson(mean_transcripts[cell.cell_type]))
@@ -155,19 +158,45 @@ def generate_transcripts(
             y - cell.center_y_um
         ) ** 2 <= cell.radius_um**2
         inside &= (x >= 0) & (x < field_width_um) & (y >= 0) & (y < field_height_um)
-        for tx, ty, gi in zip(x[inside], y[inside], genes[inside], strict=True):
-            transcripts.append(
+        x = x[inside]
+        y = y[inside]
+        genes = genes[inside]
+
+        n_inside = len(x)
+
+        if not n_inside:
+            continue
+
+        # Calculate grid positions in bulk.
+        rows = np.floor(y / square_size).astype(int)
+        cols = np.floor(x / square_size).astype(int)
+
+        square_ids = [
+            f"sq_r{row:03d}_c{col:03d}" for row, col in zip(rows, cols, strict=True)
+        ]
+
+        # Create one DataFrame per cell.
+        batches.append(
+            pd.DataFrame(
                 {
-                    "transcript_id": len(transcripts),
-                    "square_id": get_square_id(float(tx), float(ty), square_size),
+                    "transcript_id": np.arange(transcript_id, transcript_id + n_inside),
+                    "square_id": square_ids,
                     "cell_id": cell.cell_id,
                     "cell_type": cell.cell_type,
-                    "gene": gene_names[gi],
-                    "x_um": float(tx),
-                    "y_um": float(ty),
-                }
+                    "gene": gene_names_array[genes],
+                    "x_um": x,
+                    "y_um": y,
+                },
+                columns=columns,
             )
-    return pd.DataFrame(transcripts, columns=columns)
+        )
+
+        transcript_id += n_inside
+
+    if not batches:
+        return pd.DataFrame(columns=columns)
+
+    return pd.concat(batches, ignore_index=True)
 
 
 # =============================================================================
@@ -204,7 +233,9 @@ def main():
     parser.add_argument("--cells", type=Path, required=True)
     parser.add_argument("--programs", type=Path, required=True)
     parser.add_argument(
-        "--config", type=Path, default=DEFAULT_CONFIG_PATH,
+        "--config",
+        type=Path,
+        default=DEFAULT_CONFIG_PATH,
         help="YAML configuration for scientific defaults",
     )
     parser.add_argument("--out-dir", type=Path, default=Path("output"))
@@ -218,9 +249,7 @@ def main():
         type=float,
         help="Override the YAML measurement square size in µm for this input grid",
     )
-    parser.add_argument(
-        "--seed", type=int, help="Override the YAML random seed"
-    )
+    parser.add_argument("--seed", type=int, help="Override the YAML random seed")
     args = parser.parse_args()
 
     import pandas as pd
@@ -234,7 +263,9 @@ def main():
         )
     programs, gene_names, means = load_expression_programs(args.programs)
     config = read_simulation_config(args.config)
-    config_means = dict(zip(config.cell_types, config.mean_transcripts_per_type, strict=True))
+    config_means = dict(
+        zip(config.cell_types, config.mean_transcripts_per_type, strict=True)
+    )
     if args.mean_transcripts is not None:
         config_means = dict.fromkeys(programs, args.mean_transcripts)
     all_means = config_means | means
@@ -245,7 +276,9 @@ def main():
             "Supply means in --programs, --config or --mean-transcripts."
         )
     means = {name: all_means[name] for name in programs}
-    square_size = config.square_size_um if args.square_size is None else args.square_size
+    square_size = (
+        config.square_size_um if args.square_size is None else args.square_size
+    )
     seed = config.seed if args.seed is None else args.seed
     transcripts = generate_transcripts(
         cells,

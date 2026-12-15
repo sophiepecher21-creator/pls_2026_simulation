@@ -15,6 +15,7 @@ from tissue_sim.configuration import (
 from tissue_sim.provenance import manifest, write_manifest
 from tissue_sim.simulation import simulate
 
+
 def test_config_precedence(tmp_path):
     path = tmp_path / "config.yaml"
     values = asdict(SimulationConfig())
@@ -28,6 +29,7 @@ def test_config_precedence(tmp_path):
     assert config.seed == 123
     assert overridden.seed == 42
     assert overridden.marker_boost == 5.0
+
 
 @pytest.mark.parametrize(
     "problem, key",
@@ -74,12 +76,11 @@ def test_sequencing_depth():
 
     assert total_b > total_a
 
+
 def test_cli_reproducibility(tmp_path):
     raw = tmp_path / "raw"
     raw.mkdir()
-    write_manifest(
-        manifest(raw), tmp_path / "raw_manifest.sha256"
-    )
+    write_manifest(manifest(raw), tmp_path / "raw_manifest.sha256")
 
     config = tmp_path / "config.yaml"
     small_config = SimulationConfig(
@@ -97,11 +98,16 @@ def test_cli_reproducibility(tmp_path):
         out = tmp_path / name
         subprocess.run(
             [
-                sys.executable, "run.py",
-                "--config", str(config),
-                "--data-dir", str(raw),
-                "--out-dir", str(out),
-                "--seed", str(seed),
+                sys.executable,
+                "run.py",
+                "--config",
+                str(config),
+                "--data-dir",
+                str(raw),
+                "--out-dir",
+                str(out),
+                "--seed",
+                str(seed),
             ],
             check=True,
         )
@@ -111,18 +117,12 @@ def test_cli_reproducibility(tmp_path):
     b = execute("run_b", 42)
     c = execute("run_c", 43)
 
-    assert (a / "counts.csv").read_bytes() == (
-        b / "counts.csv"
-    ).read_bytes()
+    assert (a / "counts.csv").read_bytes() == (b / "counts.csv").read_bytes()
 
-    assert (a / "counts.csv").read_bytes() != (
-        c / "counts.csv"
-    ).read_bytes()
+    assert (a / "counts.csv").read_bytes() != (c / "counts.csv").read_bytes()
 
     metadata = json.loads((c / "run_metadata.json").read_text())
 
     assert metadata["config_resolved"]["seed"] == 43
     assert "--seed" in metadata["command"]
-    assert metadata["command"][
-        metadata["command"].index("--seed") + 1
-    ] == "43"
+    assert metadata["command"][metadata["command"].index("--seed") + 1] == "43"

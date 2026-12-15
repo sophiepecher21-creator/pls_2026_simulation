@@ -54,9 +54,7 @@ class SimulationConfig:
                 raise ValueError(f"{name} must be a nonnegative integer")
 
         if self.min_clusters < 1 or self.max_attempts_per_cell < 1:
-            raise ValueError(
-                "min_clusters and max_attempts_per_cell must be positive"
-            )
+            raise ValueError("min_clusters and max_attempts_per_cell must be positive")
 
         if (
             min(self.n_cells, self.n_domains, self.n_genes, self.reference_n_per_type)
@@ -134,9 +132,7 @@ def check_keys(cfg, valid_keys, filename):
 
     for key in cfg:
         if key not in valid_keys:
-            suggestions = difflib.get_close_matches(
-                str(key), sorted(valid_keys), n=1
-            )
+            suggestions = difflib.get_close_matches(str(key), sorted(valid_keys), n=1)
 
             message = f"{filename}: Unknown configuration key {key!r}"
 

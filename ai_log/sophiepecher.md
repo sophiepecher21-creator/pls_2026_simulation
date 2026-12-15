@@ -40,7 +40,7 @@ our own future simulation outputs will be generated data.
 - Decision: Accepted after verification. Used an exact whole-square check
   and exclusive file creation to protect existing outputs.
 
-26-10-14
+## 26-10-14
 - Prompt: Modify the read_config() function so that the check to ensure the file 
   is read correctly is actually happening when we run the function. Also pass the file
   as an object, so that when we need to reference values from the config file later
@@ -94,7 +94,8 @@ our own future simulation outputs will be generated data.
   full validation still requires every contract file and full metadata.
 - How it was checked: Verified the existing tests against the refactor and the new notebook example.
 - Decision: implemented
-### Week 8 — simulation invariants and mutation testing — 2026-11-10
+  
+## 2026-11-10
 Request: Strengthen the simulation suite, test seed determinism, and the aggregation invariant. Add a metamorphic test, and prepare changes for teammate review. Supplemented this prompt with the week 8 documentation for clarity. 
 Codex produced: Added explicit seed tests, an asymmetric aggregation example, and a metamorphic test. The metamorphic claim is: duplicating every input transcript must exactly double both gene counts and cell-type composition, while empty squares stay empty. Produced six test cases: three same-seed cases, one different-seed case, one exact aggregation case, and one metamorphic case. Also strengthened the 8-to-16 µm aggregation invariant from the test_exact_8_to_16_aggregation(). We used a 32 × 48 µm field with six separate 16 µm bins. Counts varied by row and column, so swapping axes or moving counts between bins should have changed the expected answer. This resulted in seven passing cases. The binning here is performed inside the test; it verifies that the production aggregation preserves the spatial gene counts needed for the invariant. The last thing codex produced was a test to see whether our checks detect deliberately broken code. We made each mutation in a temporary copy, so your working source files stay intact.
 The three mutations were:
@@ -109,3 +110,38 @@ What went wrong: Not necessarily wrong, but worth noting that this is a focused 
 -The actual course data packs match the recorded hashes and are fully covered by the manifest.
 But this is not necessarily directly related to the updates we needed to implement for week 8. 
 Decision: implemented
+
+## 25 November 2026
+Prompt: Help me fix the reproducibility test that fails when Adam’s course data are missing.
+What was produced: A tiny test dataset and a matching checksum manifest.
+How it was checked: I applied the fix locally and confirmed that the focused tests passed.
+What was wrong: The original test depended on course files that were missing from a clean checkout.
+Decision: Include the self-contained test fixture in PR #63.
+
+## 25 November 2026
+Prompt: Review the simulation tests against the Week 9 requirements and identify gaps.
+What was produced: A review of the existing tests for transcript assignment to grid squares and containment within source cells.
+How it was checked: In a follow-up review on 2 December, a manual check confirmed that cells did not overlap and stayed within the grid bounds.
+What was wrong: The test suite lacked a direct known-answer test for place_cells().
+Decision: Record the missing automated test as a follow-up.
+
+## 25 November and 2 December 2026
+Prompt: Find hard-coded simulation settings that should move into YAML and check how YAML settings interact with CLI overrides.
+What was produced: A config change for max_attempts in place_cells.py and a test covering the setting.
+How it was checked: We tested a complete YAML file with a CLI --seed override and separately tried a YAML file containing only seed.
+What was wrong: The seed-only YAML was rejected, even though the README implied that partial YAML files were supported.
+Decision: Keep the CLI seed override and clarify that custom YAML files must contain the full configuration.
+
+## 2 December 2026
+Prompt: Review PRs #68 and #69 and check whether the simulation gives reproducible results on macOS and in Docker.
+What was produced: A comparison of nine output files. Seven matched byte for byte. Transcript IDs and assignments matched exactly, and coordinate differences were within an absolute tolerance of 1e-12.
+How it was checked: I asked for the comparison to be repeated with the same 58 course files, configuration, and seed in both environments.
+What was wrong: The initial comparison used synthetic inputs. The tolerance used in the follow-up was applied manually, and CI did not enforce it.
+Decision: Merge PR #68 and leave feedback on PR #69 asking for the comparison and tolerance to be documented.
+
+## 9 December 2026
+Prompt: Help me review PR #70 for viewer and setup issues, then check whether PR #71 preserves simulation behavior.
+What was produced: Review findings for PR #70 and a byte-for-byte comparison of the simulation outputs for PR #71 against its base branch.
+How it was checked: For #70, we tested the simulation and viewer. For #71, I ran Ruff, pytest, the simulation, and the validator on macOS. All 146 tests passed, and ChatGPT’s comparison found that all eight CSVs and ground_truth/params.json matched the base branch byte for byte.
+What was wrong: PR #70 had an undeclared PySide6 dependency, Ruff errors, and an outdated filename.
+Decision: Submit feedback on PR #70 and approve PR #71 based on the passing checks and matching outputs.

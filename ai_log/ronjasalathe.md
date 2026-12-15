@@ -177,3 +177,13 @@
 - **Decision:** Accepted numerical reproducibility within an absolute tolerance of 1e-12 µm. No scientific code changes were necessary. Identical-input provenance comparison remains pending.
 
 ---
+
+## 2026-12-09 — Nextflow and CI
+
+- **Prompt / ask:** Help implement a Nextflow simulation pipeline, parameter sweep, COLLECT process and GitHub Actions CI.
+- **What it produced:** Workflow for nine datasets, execution profiles, summary CSV and automated CI checks.
+- **How you checked it:** Validated all nine datasets, verified 10/10 cached tasks with `-resume`, ran Ruff and passed 146 Python tests and doctests.
+- **What was wrong:** Undefined output path, parallel package installation conflict, duplicate pytest collection and failed Docker resume verification.
+- **Decision:** Edited and accepted the implementation after local verification. Docker execution passed; the resume fix still requires CI verification. No scientific Python files were modified.
+
+---
