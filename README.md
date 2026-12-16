@@ -240,4 +240,8 @@ input datasets separately from ADAM.
 
 ## Cite this project
 
+[![Zenodo Sandbox DOI 10.5072/zenodo.663091](https://sandbox.zenodo.org/badge/doi/10.5072/zenodo.663091.svg)](https://sandbox.zenodo.org/records/663091)
+
+The v1.0.0 archive is a practice deposit in Zenodo Sandbox for this course.
+
 Use the author and version information in [CITATION.cff](CITATION.cff).
