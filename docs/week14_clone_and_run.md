@@ -33,4 +33,15 @@ NumPy 2.4.6, pandas 3.1.1, SciPy 1.17.1, and PyYAML 6.0.3.
   A local Nextflow smoke run completed at seed 42 and marker boost 10.0.
   The repeated workflow reused both SIMULATE and COLLECT.
 
+## Docker verification
+
+Docker Desktop built image `tissue-sim:week14-edf6010`, which reported version
+`1.0.0` and produced 25,600 squares and 258,021 transcripts at seed 42 using
+both course data packs. Independent validation passed. Eight of the nine
+scientific output files were byte-identical to both native macOS runs. In
+`diagnostics/transcripts.csv`, all rows and non-coordinate values matched. The
+maximum absolute coordinate difference was 10⁻¹³ µm across 487 x-values and
+515 y-values. The configuration and input-manifest checksums matched. The image
+tag identifies the source commit because the container has no Git checkout.
+
 The in-class, README-only run by another person is pending.
