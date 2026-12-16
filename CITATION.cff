@@ -1,0 +1,18 @@
+cff-version: "1.2.0"
+message: "If you use this software, please cite it as below."
+type: software
+title: "tissue-sim: A spatial transcriptomics simulator"
+version: "1.0.0"
+repository-code: "https://github.com/sophiepecher21-creator/pls_2026_simulation"
+authors:
+  - given-names: Sophie
+    family-names: Pecher
+  - given-names: Sven
+    family-names: Brakemeier
+  - given-names: Ronja
+    family-names: Salathé
+  - given-names: Martina
+    family-names: Chabadova
+keywords:
+  - spatial transcriptomics
+  - simulation

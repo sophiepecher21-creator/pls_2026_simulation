@@ -249,6 +249,8 @@ def main():
         "Omitted overrides retain the corresponding YAML values.",
     )
 
+    parser.add_argument("--version", action="version", version=version("tissue-sim"))
+
     parser.add_argument(
         "--config",
         type=Path,

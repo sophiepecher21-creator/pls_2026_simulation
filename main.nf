@@ -47,6 +47,7 @@ workflow {
         file("${projectDir}/run.py"),
         file("${projectDir}/src"),
         file("${projectDir}/pyproject.toml"),
+        file("${projectDir}/README.md"),
         file("${projectDir}/config/default.yaml"),
         file("${projectDir}/data/raw"),
         file("${projectDir}/data/raw_manifest.sha256")

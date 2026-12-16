@@ -10,33 +10,27 @@ before the run succeeds. File formats are defined in `docs/data_contract.pdf`.
 
 ## Install
 
-### Get the project files
-Before installing, download or clone this repository onto your computer.
-
-- **Download ZIP:** On the repository page, select **Code → Download ZIP**, then extract the downloaded archive.
-- **Git:** Clone the repository using its repository URL.
-
-Open a terminal and navigate into the extracted or cloned project folder:
+Clone with Git so the simulation can record the source commit in its output.
+Use the `v1.0.0` tag to reproduce the course release.
 
 ```bash
-cd path/to/pls_2026_simulation
+git clone https://github.com/sophiepecher21-creator/pls_2026_simulation.git
+cd pls_2026_simulation
+git switch --detach v1.0.0
 ```
 
-Replace `path/to/pls_2026_simulation` with the location of the folder on your computer. If you downloaded a ZIP, the extracted folder may have a suffix such as `-main`.
-
-Check that this folder contains `environment.yml` and `pyproject.toml`.
-
 ### Install the environment and project
-
-Run each command separately. If a command fails, resolve the error before continuing.
 
 ```bash
 conda env create -f environment.yml
 conda activate pls2026
 python -m pip install -e .
+tissue-sim --version
 ```
 
-After activation, your terminal prompt should show `(pls2026)`. Run the remaining commands in this README from the project folder unless instructed otherwise.
+The editable install runs the code from the tagged checkout, which lets the
+simulator record its Git commit. Run commands from the project folder unless
+the instructions say otherwise.
 
 The environment recipe is `environment.yml`; model settings are in
 `config/default.yaml`. Python 3.11 or newer is required.
@@ -51,20 +45,21 @@ Do not include Finder metadata or notebook checkpoints. The committed
 missing or additional raw files. Tests of the six course datasets skip explicitly
 if the pack has not been installed; generated-fixture validator tests always run.
 
-Your data path should now look something like './data/raw/' and contain both the reference dataset and the broken datasets.
+The project folder should contain both `data/raw/reference_dataset/` and
+`data/raw/broken_datasets/`.
 
 ## Run
 
 Display all available command-line options:
 
 ```bash
-python run.py --help
+tissue-sim --help
 ```
 
 From the repository root, choose an unused output directory:
 
 ```bash
-python run.py --out-dir results/run_001
+tissue-sim --out-dir results/run_001
 ```
 Replace `run_001` with any directory name of your choice. The output directory is created automatically and must not already exist.
 
@@ -74,16 +69,16 @@ These paths can be changed using `--config` and `--data-dir`.
 Selected scientific parameters can be overridden directly:
 
 ```bash
-python run.py --out-dir results/run_002 --seed 42 --marker-boost 5.0
+tissue-sim --out-dir results/run_002 --seed 42 --marker-boost 5.0
 ```
 
-Configuration precedence (lowest to highest priority):
-`config/default.yaml` → custom YAML configuration → CLI overrides.
-
-All configuration parameters must be explicitly defined in the YAML file.
+The CLI uses `config/default.yaml` unless you provide a complete configuration
+with `--config`. Individual CLI overrides take precedence over that YAML file.
+All configuration parameters must be explicitly defined in the selected YAML file.
 Missing keys, unknown keys and invalid parameter values are rejected.
 
-The original module-based command remains supported.
+The existing `python run.py` and `python -m tissue_sim.simulation` commands
+also run the simulator.
 
 The simulation writes contract metadata, square coordinates, a square-by-gene transcript count matrix,
 independently sampled reference counts and labels, and ground truth containing
@@ -98,10 +93,12 @@ by `reference_n_per_type`. The `sequencing_depth` multiplier affects reference t
 Expression-program correlations are stored in ground_truth/params.json,
 with undefined correlations represented as null.
 
-The resolved configuration and command-line invocation are recorded
-in run_metadata.json. Fixed configuration, seed, software environment and stage
-order reproduce the numerical tables; metadata timestamps vary. Metadata marks a
-modified working tree explicitly, so a dirty run is not attributed to a clean commit.
+Open run_metadata.json in the output directory to find `packages.tissue-sim`
+(the installed version), `config_resolved` (the settings actually used),
+`config_sha256` (the YAML checksum), and `git_commit` (the code's short commit).
+Metadata marks a modified checkout explicitly. Fixed configuration, seed,
+software environment and stage order reproduce the numerical tables.
+Metadata timestamps vary.
 
 Validate an existing output independently (success is silent):
 
@@ -198,3 +195,24 @@ it cannot establish that a new reader can follow the instructions.
 
 Acceptance criteria are in `SPEC.md`; the AI and verification records are in
 `ai_log/`.
+
+### Check a regular installation
+
+In a fresh environment with the dependencies in `environment.yml`, install
+from the repository root and run the tests from a different directory:
+
+```bash
+python -m pip install .
+project_dir="$PWD"
+cd "$(mktemp -d)"
+tissue-sim --help
+python -I -m pytest -q "$project_dir/tests"
+```
+
+From outside the repository, pass explicit `--config` and `--data-dir` paths
+when running a simulation. The regular install records the package version.
+Use the tagged checkout with an editable install to record the code's Git commit.
+
+## Cite this project
+
+Use the author and version information in [CITATION.cff](CITATION.cff).

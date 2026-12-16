@@ -12,7 +12,7 @@ RUN conda env create -f environment.yml && conda clean --all --yes
 # Copy project source and configuration
 COPY src/ src/
 COPY config/ config/
-COPY run.py pyproject.toml ./
+COPY run.py pyproject.toml README.md ./
 
 # Install the simulation package
 RUN conda run -n pls2026 pip install --no-deps --no-build-isolation -e .
