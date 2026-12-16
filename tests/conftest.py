@@ -1,6 +1,7 @@
 """Shared fixtures for small simulation runs."""
 
 from dataclasses import asdict, replace
+from pathlib import Path
 
 import pytest
 import yaml
@@ -10,10 +11,16 @@ from tissue_sim.provenance import manifest, write_manifest
 
 
 @pytest.fixture
-def small_config():
+def default_config_path():
+    """Find the checked-in configuration independently of the working directory."""
+    return Path(__file__).resolve().parents[1] / "config" / "default.yaml"
+
+
+@pytest.fixture
+def small_config(default_config_path):
     """Return a fast, low-density simulation configuration."""
     return replace(
-        read_simulation_config(),
+        read_simulation_config(default_config_path),
         n_cells=4,
         field_width_um=16.0,
         field_height_um=16.0,

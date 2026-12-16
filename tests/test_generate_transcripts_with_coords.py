@@ -617,7 +617,7 @@ def _make_cli_inputs(tmp_path):
     return coords_path, cells_path, programs_path
 
 
-def test_main_creates_output_files(tmp_path, monkeypatch):
+def test_main_creates_output_files(tmp_path, monkeypatch, default_config_path):
     """main() must create transcripts.csv and composition.csv in --out-dir."""
     from tissue_sim.generate_transcripts_with_coords import main
 
@@ -635,6 +635,8 @@ def test_main_creates_output_files(tmp_path, monkeypatch):
             str(cells),
             "--programs",
             str(programs),
+            "--config",
+            str(default_config_path),
             "--out-dir",
             str(out_dir),
             "--seed",
@@ -647,7 +649,9 @@ def test_main_creates_output_files(tmp_path, monkeypatch):
     assert (out_dir / "composition.csv").is_file()
 
 
-def test_main_transcripts_have_correct_columns(tmp_path, monkeypatch):
+def test_main_transcripts_have_correct_columns(
+    tmp_path, monkeypatch, default_config_path
+):
     """transcripts.csv written by main() must have the expected columns."""
     import csv as csv_mod
     from tissue_sim.generate_transcripts_with_coords import main
@@ -666,6 +670,8 @@ def test_main_transcripts_have_correct_columns(tmp_path, monkeypatch):
             str(cells),
             "--programs",
             str(programs),
+            "--config",
+            str(default_config_path),
             "--out-dir",
             str(out_dir),
             "--seed",
