@@ -8,7 +8,7 @@
 
 process SIMULATE {
     tag "seed=${seed} boost=${marker_boost}"
-    container 'ghcr.io/sophiepecher21-creator/pls_2026_simulation:sha-297de84'
+    container params.simulation_image
     publishDir "${params.outdir}/datasets", mode: 'copy', pattern: 'dataset_*'
 
     stageInMode 'copy'
@@ -20,8 +20,9 @@ process SIMULATE {
     path source_code
     path package_config
     path readme
+    path license_file
     path config_file
-    path raw_data
+    path raw_data, name: 'raw'
     path manifest
 
     output:

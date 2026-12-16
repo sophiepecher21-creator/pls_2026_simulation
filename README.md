@@ -145,7 +145,9 @@ conda create -n nextflow -c bioconda nextflow
 conda activate nextflow
 ```
 
-Prepare the course data as described above before running the workflow.
+Prepare the course data as described above before running the workflow. Use
+`--raw_data` to point to a different directory containing the same course data
+packs. Nextflow verifies those inputs against the repository's checksum manifest.
 
 Run the complete simulation workflow:
 
@@ -165,7 +167,7 @@ The default workflow generates nine datasets using three seeds (1, 2, 3) and thr
 nextflow run main.nf -profile conda --seeds 1,2 --marker_boosts 5.0,10.0
 ```
 
-SIMULATE generates one dataset per parameter combination. COLLECT summarizes the generated datasets, including cell and transcript counts.
+SIMULATE generates one dataset per parameter combination. COLLECT validates the summary headers and writes one row per dataset in summary filename order.
 
 Outputs are published under `results/`, including:
 
