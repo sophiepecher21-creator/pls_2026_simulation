@@ -4,5 +4,12 @@ dependencies:
   - python=3.11
   - git
   - pip
+  # spatial-decode 0.1.0 does not declare its runtime dependencies.
+  - matplotlib-base
+  - numpy
+  - pandas
+  - pyyaml
+  - scikit-learn
+  - scipy
   - pip:
-      - "git+https://github.com/LnAStef/pls2026-analysis.git"
+      - "git+https://github.com/LnAStef/pls2026-analysis.git@42bba8aed72b2a4b3fb984a40dbba51d3074761e"
