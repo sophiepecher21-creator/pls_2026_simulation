@@ -38,6 +38,9 @@ jobs:
 
   nextflow-smoke:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash -el {0}
 
     steps:
       - uses: actions/checkout@v6
@@ -58,20 +61,33 @@ jobs:
       - name: Run Nextflow with Docker
         run: |
           ./nextflow run main.nf -profile docker \
-            --seeds 42 --marker_boosts 10.0
+            --seeds 1,2,3 --marker_boosts 2.0,5.0,10.0
 
       - name: Check workflow outputs
         run: |
           test -s results/datasets.csv
-          test -s results/datasets/dataset_seed42_boost10.0/counts.csv
+          test -s results/datasets/dataset_seed1_boost2.0/counts.csv
+          test "$(wc -l < results/datasets.csv)" -eq 10
           cat results/datasets.csv
 
       - name: Verify resume
         run: |
           ./nextflow run main.nf -profile docker \
-            --seeds 42 --marker_boosts 10.0 -resume
+            --seeds 1,2,3 --marker_boosts 2.0,5.0,10.0 -resume
           cat results/trace.txt
           awk -F '\t' 'NR > 1 {
             if ($5 != "CACHED") exit 1
             n++
-          } END { if (n != 2) exit 1 }' results/trace.txt
+          } END { if (n != 10) exit 1 }' results/trace.txt
+
+      - uses: conda-incubator/setup-miniconda@v4
+        with:
+          activate-environment: nextflow-checks
+          python-version: "3.11"
+          auto-activate: false
+
+      - name: Compare Conda and Docker sweep summaries
+        run: |
+          ./nextflow run main.nf -profile conda \
+            --seeds 1,2,3 --marker_boosts 2.0,5.0,10.0 --outdir results/conda
+          diff -u results/datasets.csv results/conda/datasets.csv

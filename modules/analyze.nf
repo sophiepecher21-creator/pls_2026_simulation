@@ -10,7 +10,8 @@
 process ANALYZE {
     tag "seed=${seed} bin=${bin_size}"
     container 'ghcr.io/lnastef/pls2026-analysis:sha-fd1a596'  // your Week 11 image
-    publishDir "${params.outdir}/runs/seed${seed}_bin${bin_size}", mode: 'copy'
+    conda "${projectDir}/envs/analyze.yml"
+    publishDir { "${params.outdir}/runs/seed${seed}_bin${bin_size}" }, mode: 'copy'
 
     input:
     tuple val(seed), path(dataset), val(bin_size)
@@ -20,7 +21,7 @@ process ANALYZE {
 
     script:
     """
-    python /project/scripts/run_analysis.py \\
+    spatial-decode \\
         --data-dir ${dataset} \\
         --bin-size ${bin_size} \\
         --out-dir . \\
