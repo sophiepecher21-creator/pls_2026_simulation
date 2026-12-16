@@ -144,10 +144,10 @@ GitHub Actions builds and tests the image using synthetic CI input and records s
 To visualise the simulation results, use the included spatial viewer:
 
 ```bash
-python src/tissue_sim/spatial_viewer.py --run results/run_001
+python src/tissue_sim/spatial_viewer.py --run run_001
 ```
 
-Replace `results/run_001` with the output directory of the simulation run you want to inspect.
+Replace `run_001` with the output directory of the simulation run you want to inspect.
 
 The viewer provides a visual representation of the generated spatial transcriptomics readout alongside the corresponding ground truth, allowing you to compare the simulated data with the underlying tissue composition and spatial organisation.
 
