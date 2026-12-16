@@ -1,0 +1,8 @@
+name: pls2026-analyze
+channels: [conda-forge]
+dependencies:
+  - python=3.11
+  - git
+  - pip
+  - pip:
+      - "git+https://github.com/LnAStef/pls2026-analysis.git"

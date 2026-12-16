@@ -10,7 +10,7 @@
 process ANALYZE {
     tag "seed=${seed} bin=${bin_size}"
     container 'ghcr.io/lnastef/pls2026-analysis:sha-fd1a596'  // your Week 11 image
-    publishDir "${params.outdir}/runs/seed${seed}_bin${bin_size}", mode: 'copy'
+    publishDir { "${params.outdir}/runs/seed${seed}_bin${bin_size}" }, mode: 'copy'
 
     input:
     tuple val(seed), path(dataset), val(bin_size)
@@ -19,8 +19,11 @@ process ANALYZE {
     path "scores_seed${seed}_bin${bin_size}.csv"
 
     script:
+    if (!params.analyze_command) {
+        error 'Set --analyze_command to the installed analysis CLI when using -profile conda.'
+    }
     """
-    python /project/scripts/run_analysis.py \\
+    ${params.analyze_command} \\
         --data-dir ${dataset} \\
         --bin-size ${bin_size} \\
         --out-dir . \\
