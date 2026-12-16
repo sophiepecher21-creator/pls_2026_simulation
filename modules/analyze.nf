@@ -19,9 +19,6 @@ process ANALYZE {
     path "scores_seed${seed}_bin${bin_size}.csv"
 
     script:
-    if (!params.analyze_command) {
-        error 'Set --analyze_command to the installed analysis CLI when using -profile conda.'
-    }
     """
     ${params.analyze_command} \\
         --data-dir ${dataset} \\
