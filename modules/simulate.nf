@@ -19,6 +19,7 @@ process SIMULATE {
     path run_script
     path source_code
     path package_config
+    path readme
     path config_file
     path raw_data
     path manifest

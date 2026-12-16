@@ -193,3 +193,13 @@ The Docker smoke test successfully executed SIMULATE and COLLECT, but its initia
 1. **[characterization test]** After optimization, the pipeline produces output identical to the golden output recorded before it. 
 
 2. **[known-answer test]** The before and after runtimes are recorded, measured the same way, with the profile that justified the change.
+
+## Week 14 — Release (E11)
+
+1. **[Reproducibility test]** From a fresh clone of the tagged release, a reader can
+   follow the README to create the environment, run the suite, and generate and validate
+   a dataset using the supplied course inputs. The result identifies the package version,
+   the resolved configuration, and the Git commit.
+2. **[Schema / validation check]** The release workflow checks that the Git tag,
+   package version, and citation version agree. It also installs the package and runs
+   the suite from outside the checkout.

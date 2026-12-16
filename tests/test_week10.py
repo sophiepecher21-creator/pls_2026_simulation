@@ -99,7 +99,8 @@ def test_cli_reproducibility(tmp_path):
         subprocess.run(
             [
                 sys.executable,
-                "run.py",
+                "-m",
+                "tissue_sim.simulation",
                 "--config",
                 str(config),
                 "--data-dir",
