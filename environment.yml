@@ -26,4 +26,4 @@ dependencies:
   - jupyterlab=4.6.6
   - pip=26.2.2
   - setuptools=84.2.1
-  
+  - pyside6=6.11.3
