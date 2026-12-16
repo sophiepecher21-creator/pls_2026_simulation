@@ -49,4 +49,4 @@ jobs:
         run: |
           tissue-sim --help
           tissue-sim --version
-          python -I -m pytest -q "$GITHUB_WORKSPACE/tests"
+          python -I -m pytest -q --doctest-modules --pyargs tissue_sim "$GITHUB_WORKSPACE/tests"

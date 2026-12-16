@@ -1,6 +1,6 @@
 # tissue-sim v1.0.0 release notes
 
-For the Week 13 characterization run at seed 42, all nine compared scientific files were byte-identical before and after optimization. The Week 14 packaging changes leave the simulation model and its defaults intact.
+At seed 42 with the default configuration and course inputs, all nine scientific output files matched the Week 13 branch byte for byte in the same pinned environment.
 
 This first course release simulates two-dimensional tissue, measures its transcripts on a spatial grid, and exports independently sampled single-cell reference data and aggregate ground truth. It includes an installed `tissue-sim` command, dataset validation, and a Nextflow workflow for running multiple configurations.
 

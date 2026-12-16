@@ -145,3 +145,15 @@ What was produced: Review findings for PR #70 and a byte-for-byte comparison of 
 How it was checked: For #70, we tested the simulation and viewer. For #71, I ran Ruff, pytest, the simulation, and the validator on macOS. All 146 tests passed, and ChatGPT’s comparison found that all eight CSVs and ground_truth/params.json matched the base branch byte for byte.
 What was wrong: PR #70 had an undeclared PySide6 dependency, Ruff errors, and an outdated filename.
 Decision: Submit feedback on PR #70 and approve PR #71 based on the passing checks and matching outputs.
+
+## 16 December 2026
+
+**Prompt.** Help implement the Week 14 release criteria after the Week 12 and 13 pipeline updates.
+
+**What was produced.** Installable package metadata and a CLI, a citation file, a tag-triggered release check, revised README instructions, and draft release notes.
+
+**How it was checked.** Audited imports and installed a wheel in a new pinned Conda environment. All 146 tests and doctests passed from outside the checkout. Two full runs verified all 58 course input files and produced nine byte-identical scientific files. The version check also rejected a mismatched tag.
+
+**What was wrong.** The first outside-checkout test run exposed relative paths to the run script and default configuration.
+
+**Decision.** Use the installed module in the subprocess test and pass explicit config paths in the fixtures. Keep the editable install in the clone instructions so the run can report its Git commit. Apply the group's MIT decision to the software license, package metadata, and citation. Include the license in the wheel and Docker build context.

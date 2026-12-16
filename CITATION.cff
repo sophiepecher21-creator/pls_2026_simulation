@@ -3,6 +3,7 @@ message: "If you use this software, please cite it as below."
 type: software
 title: "tissue-sim: A spatial transcriptomics simulator"
 version: "1.0.0"
+license: MIT
 repository-code: "https://github.com/sophiepecher21-creator/pls_2026_simulation"
 authors:
   - given-names: Sophie

@@ -206,12 +206,17 @@ python -m pip install .
 project_dir="$PWD"
 cd "$(mktemp -d)"
 tissue-sim --help
-python -I -m pytest -q "$project_dir/tests"
+python -I -m pytest -q --doctest-modules --pyargs tissue_sim "$project_dir/tests"
 ```
 
 From outside the repository, pass explicit `--config` and `--data-dir` paths
 when running a simulation. The regular install records the package version.
 Use the tagged checkout with an editable install to record the code's Git commit.
+
+## License
+
+The software is available under the [MIT License](LICENSE). Obtain the course
+input datasets separately from ADAM.
 
 ## Cite this project
 
