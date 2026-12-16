@@ -146,14 +146,26 @@ How it was checked: For #70, we tested the simulation and viewer. For #71, I ran
 What was wrong: PR #70 had an undeclared PySide6 dependency, Ruff errors, and an outdated filename.
 Decision: Submit feedback on PR #70 and approve PR #71 based on the passing checks and matching outputs.
 
-## 16 December 2026
+## 15 December 2026 — Week 12 and 13 PR feedback
 
-**Prompt.** Help implement the Week 14 release criteria after the Week 12 and 13 pipeline updates.
+Prompt: Review the Week 12 Nextflow changes in PRs #75 and #77 and the Week 13 performance changes in PR #83. Help integrate the workflow fixes into the performance branch.
 
-**What was produced.** Installable package metadata and a CLI, a citation file, a tag-triggered release check, revised README instructions, and draft release notes.
+What it gave: Feedback on the Nextflow parameter names, output paths, and resume behavior. For PR #83, the review reproduced speedups of 1.33× for transcript generation and 2.88× for validation. All nine scientific files matched the baseline byte for byte at seeds 42 and 1, and Ruff and 146 tests and doctests passed.
 
-**How it was checked.** Audited imports and installed a wheel in a new pinned Conda environment. All 146 tests and doctests passed from outside the checkout. Two full runs verified all 58 course input files and produced nine byte-identical scientific files. The version check also rejected a mismatched tag.
+What was wrong: PR #75 renamed a Nextflow parameter inconsistently. PR #77 still needed a local sweep and resume check at the time of review. PR #83's reported speedups of 2.62× and 2.77× differed from the independent timings. The performance branch also needed the latest changes from main.
 
-**What was wrong.** The first outside-checkout test run exposed relative paths to the run script and default configuration.
+How it was fixed: PR #77 superseded #75. I ran the three-seed, three-marker-boost sweep in Nextflow. All nine simulations and the collection task completed. On resume, Nextflow reused all ten tasks. After #77 merged, I merged main into `week13-performance` and resolved the conflicts.
 
-**Decision.** Use the installed module in the subprocess test and pass explicit config paths in the fixtures. Keep the editable install in the clone instructions so the run can report its Git commit. Apply the group's MIT decision to the software license, package metadata, and citation. Include the license in the wheel and Docker build context.
+Decision: Merge PR #77 after the sweep and resume check. Keep the Week 13 optimizations based on the matching outputs and measured speedups. Leave final approval of PR #83 conditional on integration checks.
+
+## 16 December 2026 — Week 14 release and Docker verification
+
+Prompt: Implement the Week 14 release criteria using the group's MIT license decision, and verify the package and Docker image before pushing.
+
+What it gave: An installable `tissue-sim` command, package metadata, MIT license, citation file, tag-triggered checks, updated README, release notes, and a clone-and-run record. Ruff passed, all 146 tests and doctests passed against the installed wheel from outside the checkout, and the version check rejected a mismatched tag. The native Week 14 run matched all nine Week 13 scientific files byte for byte. I built the Docker image in Docker Desktop, confirmed it reported `1.0.0`, and ran the full simulation at seed 42.
+
+What was wrong: Tests initially assumed the working directory contained `run.py` and `config/default.yaml`. The first Docker instructions for my regular checkout also assumed the Week 14 branch was already there. Eight of the nine files from Docker matched the native runs byte for byte. Some diagnostic transcript coordinates differed by at most 10⁻¹³ µm.
+
+How it was fixed: The subprocess test now invokes the installed module, and tests that need the checked-in configuration use explicit paths. I fetched the Week 14 branch into my regular checkout before building the image. The Docker output passed independent validation, and the coordinate precision difference is documented in the release notes and clone-and-run record.
+
+Decision: Keep the MIT license in the repository, wheel, citation, and Docker build. Use the editable install in the clone instructions so the run records the Git commit. Accept the Docker verification with the measured precision difference documented.
